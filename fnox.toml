@@ -4,3 +4,6 @@ TF_CLOUD_ORGANIZATION = { value = "pasta-atlas-tf-cloud-organization/notesPlain"
 # Not exported as TF_WORKSPACE, which would make terraform/local (local backend) silently use a new,
 # empty workspace of that name. The terraform:* tasks set TF_WORKSPACE for production only.
 PRODUCTION_TF_WORKSPACE = { value = "pasta-atlas-tf-workspace/notesPlain" }
+GANDI_PERSONAL_ACCESS_TOKEN = { value = "GANDI_PERSONAL_ACCESS_TOKEN/credential" }
+TF_TOKEN_app_terraform_io = { value = "HCP Terraform/credential" }
+TF_VAR_alarm_email = { value = "pasta-atlas-alarm-email/notesPlain" }
