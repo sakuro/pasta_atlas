@@ -65,7 +65,7 @@ jobs:
         run: scripts/build-lambda-zip
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions-cicd
           aws-region: ${{ env.AWS_REGION }}
