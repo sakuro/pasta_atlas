@@ -40,7 +40,7 @@ HCP Terraform authenticates with a team API token (organization tokens cannot lo
 
 The Gandi provider (`provider "gandi" {}` in `main.tf`) reads its personal access token from `GANDI_PERSONAL_ACCESS_TOKEN`, which is supplied the same way. `plan` and `apply` need it for the DNS records in `acm.tf` and `dns.tf`.
 
-The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also defined in the project's `fnox.toml`. The token is limited to the `pasta-atlas.app` zone (DNS Write and Zone Read).
+The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also defined in the project's `fnox.toml`. The token is limited to the `pasta-atlas.app` and `layer8.works` zones (DNS Write and Zone Read).
 
 ## Before First Use
 
