@@ -34,9 +34,10 @@ variable "maps_additional_domain_names" {
   default = ["maps.pasta-atlas.layer8.works"]
 }
 
-variable "cloudflare_zone_name" {
-  type    = string
-  default = "pasta-atlas.app"
+# layer8.works is also on Gandi LiveDNS until its nameservers are switched to Cloudflare.
+variable "cloudflare_zone_names" {
+  type    = list(string)
+  default = ["pasta-atlas.app", "layer8.works"]
 }
 
 variable "allowed_origins" {

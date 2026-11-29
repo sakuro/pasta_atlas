@@ -58,8 +58,10 @@ provider "gandi" {}
 
 provider "cloudflare" {}
 
-data "cloudflare_zone" "main" {
+data "cloudflare_zone" "managed" {
+  for_each = toset(var.cloudflare_zone_names)
+
   filter = {
-    name = var.cloudflare_zone_name
+    name = each.value
   }
 }

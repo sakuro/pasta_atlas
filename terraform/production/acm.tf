@@ -47,10 +47,10 @@ resource "cloudflare_dns_record" "cloudfront_validation" {
       name  = trimsuffix(dvo.resource_record_name, ".")
       type  = dvo.resource_record_type
       value = trimsuffix(dvo.resource_record_value, ".")
-    } if dvo.domain_name == var.cloudflare_zone_name || endswith(dvo.domain_name, ".${var.cloudflare_zone_name}")
+    } if local.cloudflare_zone_of[dvo.domain_name] != null
   }
 
-  zone_id = data.cloudflare_zone.main.id
+  zone_id = data.cloudflare_zone.managed[local.cloudflare_zone_of[each.key]].id
   name    = each.value.name
   type    = each.value.type
   content = each.value.value
@@ -91,10 +91,10 @@ resource "cloudflare_dns_record" "mapshots_validation" {
       name  = trimsuffix(dvo.resource_record_name, ".")
       type  = dvo.resource_record_type
       value = trimsuffix(dvo.resource_record_value, ".")
-    } if endswith(dvo.domain_name, ".${var.cloudflare_zone_name}")
+    } if local.cloudflare_zone_of[dvo.domain_name] != null
   }
 
-  zone_id = data.cloudflare_zone.main.id
+  zone_id = data.cloudflare_zone.managed[local.cloudflare_zone_of[each.key]].id
   name    = each.value.name
   type    = each.value.type
   content = each.value.value
