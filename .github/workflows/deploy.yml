@@ -59,6 +59,10 @@ jobs:
           S3_BUCKET: dummy
           CLOUDFRONT_BASE_URL: https://dummy.example.com
           SQS_S3_CLEANUP_QUEUE_URL: https://dummy.example.com/dummy
+          PRESIGNED_URL_EXPIRY: 1
+          STALE_UPLOAD_DAYS: 1
+          MAX_UPLOAD_IMAGE_BYTES: 1
+          MAX_UPLOAD_IMAGE_COUNT: 1
           HANAMI_ENV: production
 
       - name: Build package
