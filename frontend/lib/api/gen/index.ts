@@ -129,6 +129,7 @@ export type {
   UpdateProfileErrors,
   UpdateProfileResponse,
   UpdateProfileResponses,
+  UploadCreationError,
   UploadUlid,
   UserInfo,
   UserName,

@@ -264,10 +264,11 @@ paths:
                       minimum: 0
                       maximum: 4294967295
                 total_image_count:
-                  description: A JSON integer; a number with a fraction part, such as 5.0, is rejected too
+                  description: >-
+                    A JSON integer; a number with a fraction part, such as 5.0, is rejected too.
+                    At most max_image_count of showUploadPolicy.
                   type: integer
                   minimum: 1
-                  maximum: 10000
                 display_name:
                   description: >-
                     Leading and trailing whitespace is stripped, and the stripped name must not be empty;
@@ -301,11 +302,11 @@ paths:
         "409":
           description: The generation already has a complete upload
         "422":
-          description: The name was rejected
+          description: The name or the image count was rejected
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MapNameError"
+                $ref: "#/components/schemas/UploadCreationError"
         "502":
           description: >-
             mapshot.json could not be written to S3; the generation and the upload are rolled back, but a
@@ -987,3 +988,15 @@ components:
             - error-map-name-blank
             - error-map-name-too-long
             - error-map-name-invalid-chars
+    UploadCreationError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum:
+            - error-map-name-blank
+            - error-map-name-too-long
+            - error-map-name-invalid-chars
+            - error-too-many-images

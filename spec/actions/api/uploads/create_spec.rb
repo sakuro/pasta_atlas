@@ -100,14 +100,18 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
         expect(create_upload).not_to have_received(:call)
       end
 
-      it "returns 400 when total_image_count is out of range" do
-        [0, 10_001].each do |total_image_count|
-          response = action.call(session.merge(action_params.merge(total_image_count:)))
+      it "returns 400 when total_image_count is below 1" do
+        response = action.call(session.merge(action_params.merge(total_image_count: 0)))
 
-          expect(response.status).to eq(400)
-          expect(response).to conform_to_openapi("POST /api/v1/uploads")
-        end
+        expect(response.status).to eq(400)
+        expect(response).to conform_to_openapi("POST /api/v1/uploads")
         expect(create_upload).not_to have_received(:call)
+      end
+
+      it "leaves the upper bound of total_image_count to the operation" do
+        action.call(session.merge(action_params.merge(total_image_count: 10_001)))
+
+        expect(create_upload).to have_received(:call).with(hash_including(total_image_count: 10_001))
       end
     end
 
@@ -131,6 +135,18 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
         expect(response.status).to eq(422)
         expect(response).to conform_to_openapi("POST /api/v1/uploads")
         expect(JSON.parse(response.body.join)).to eq({"error" => "error-map-name-too-long"})
+      end
+    end
+
+    context "when the operation rejects the image count" do
+      before { allow(create_upload).to receive(:call).and_return(Failure([:invalid, "error-too-many-images"])) }
+
+      it "returns 422 with the error key" do
+        response = action.call(session.merge(action_params))
+
+        expect(response.status).to eq(422)
+        expect(response).to conform_to_openapi("POST /api/v1/uploads")
+        expect(JSON.parse(response.body.join)).to eq({"error" => "error-too-many-images"})
       end
     end
 

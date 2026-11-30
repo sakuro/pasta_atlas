@@ -252,6 +252,7 @@ map-delete-cancel-button = Zrušit
 error-map-name-blank = Název mapy nesmí být prázdný.
 error-map-name-too-long = Název mapy musí mít nejvýše 30 znaků.
 error-map-name-invalid-chars = Název mapy obsahuje nepovolené znaky.
+error-too-many-images = Příliš mnoho obrázků.
 
 ## Map info modal
 map-info-title = Informace o mapě

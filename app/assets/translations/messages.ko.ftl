@@ -222,6 +222,7 @@ map-delete-cancel-button = 취소
 error-map-name-blank = 맵 이름을 입력해 주세요.
 error-map-name-too-long = 맵 이름은 30자 이하여야 합니다.
 error-map-name-invalid-chars = 맵 이름에 허용되지 않는 문자가 포함되어 있습니다.
+error-too-many-images = 이미지가 너무 많습니다.
 
 ## Map info modal
 map-info-title = 맵 정보

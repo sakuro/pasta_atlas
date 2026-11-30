@@ -25,6 +25,7 @@ module PastaAtlas
           tick = metadata["tick"]
           user = user_repo.find_by_id!(user_id)
 
+          step validate_total_image_count(total_image_count)
           step validate_display_name(display_name)
 
           map = step find_or_create_map.call(
@@ -43,6 +44,10 @@ module PastaAtlas
             metadata:,
             total_image_count:
           )
+        end
+
+        private def validate_total_image_count(total_image_count)
+          total_image_count <= settings.max_upload_image_count ? Success() : Failure([:invalid, "error-too-many-images"])
         end
 
         private def validate_display_name(display_name)

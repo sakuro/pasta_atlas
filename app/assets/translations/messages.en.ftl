@@ -223,6 +223,7 @@ map-delete-cancel-button = Cancel
 error-map-name-blank = Map name must not be empty.
 error-map-name-too-long = Map name must be 30 characters or fewer.
 error-map-name-invalid-chars = Map name contains disallowed characters.
+error-too-many-images = Too many images.
 
 ## Map info modal
 map-info-title = Map Info

@@ -222,6 +222,7 @@ map-delete-cancel-button = 取消
 error-map-name-blank = 地图名称不能为空。
 error-map-name-too-long = 地图名称不得超过 30 个字符。
 error-map-name-invalid-chars = 地图名称包含不允许的字符。
+error-too-many-images = 图片过多。
 
 ## Map info modal
 map-info-title = 地图信息
