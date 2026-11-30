@@ -15,31 +15,7 @@ resource "aws_acm_certificate_validation" "cloudfront" {
   provider        = aws.us_east_1
   certificate_arn = aws_acm_certificate.cloudfront.arn
 
-  validation_record_fqdns = concat(
-    [for record in gandi_livedns_record.cloudfront_validation : "${record.name}.layer8.works"],
-    [for record in cloudflare_dns_record.cloudfront_validation : record.name],
-  )
-}
-
-moved {
-  from = gandi_livedns_record.alb_validation
-  to   = gandi_livedns_record.cloudfront_validation
-}
-
-resource "gandi_livedns_record" "cloudfront_validation" {
-  for_each = {
-    for dvo in aws_acm_certificate.cloudfront.domain_validation_options : dvo.domain_name => {
-      name  = dvo.resource_record_name
-      type  = dvo.resource_record_type
-      value = dvo.resource_record_value
-    } if endswith(dvo.domain_name, ".layer8.works")
-  }
-
-  zone   = "layer8.works"
-  name   = trimsuffix(each.value.name, ".layer8.works.")
-  type   = each.value.type
-  ttl    = 300
-  values = [each.value.value]
+  validation_record_fqdns = [for record in cloudflare_dns_record.cloudfront_validation : record.name]
 }
 
 resource "cloudflare_dns_record" "cloudfront_validation" {
@@ -71,22 +47,6 @@ resource "aws_acm_certificate" "mapshots" {
   }
 }
 
-resource "gandi_livedns_record" "mapshots_validation" {
-  for_each = {
-    for dvo in aws_acm_certificate.mapshots.domain_validation_options : dvo.domain_name => {
-      name  = dvo.resource_record_name
-      type  = dvo.resource_record_type
-      value = dvo.resource_record_value
-    } if endswith(dvo.domain_name, ".layer8.works")
-  }
-
-  zone   = "layer8.works"
-  name   = trimsuffix(each.value.name, ".layer8.works.")
-  type   = each.value.type
-  ttl    = 300
-  values = [each.value.value]
-}
-
 resource "cloudflare_dns_record" "mapshots_validation" {
   for_each = {
     for dvo in aws_acm_certificate.mapshots.domain_validation_options : dvo.domain_name => {
@@ -108,8 +68,5 @@ resource "aws_acm_certificate_validation" "mapshots" {
   provider        = aws.us_east_1
   certificate_arn = aws_acm_certificate.mapshots.arn
 
-  validation_record_fqdns = concat(
-    [for record in gandi_livedns_record.mapshots_validation : "${record.name}.layer8.works"],
-    [for record in cloudflare_dns_record.mapshots_validation : record.name],
-  )
+  validation_record_fqdns = [for record in cloudflare_dns_record.mapshots_validation : record.name]
 }

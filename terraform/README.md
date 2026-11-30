@@ -17,8 +17,8 @@ terraform/
 | `s3.tf` | mapshots bucket, CORS, the Compilatron avatar object |
 | `assets.tf` | Assets bucket |
 | `cloudfront.tf` | CloudFront distributions |
-| `acm.tf` | ACM certificates (us-east-1) and their Gandi and Cloudflare validation records |
-| `dns.tf` | Gandi and Cloudflare CNAME records for the application and tiles domains |
+| `acm.tf` | ACM certificates (us-east-1) and their Cloudflare validation records |
+| `dns.tf` | Cloudflare DNS records for the application and tiles domains |
 | `network.tf` | Private subnets, fck-nat, S3 endpoint |
 | `lambda.tf` | Lambda functions, Function URL, event source mapping |
 | `lambda_support.tf` | Origin secret, artifacts bucket, log groups |
