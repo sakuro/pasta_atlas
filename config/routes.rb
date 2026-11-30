@@ -25,6 +25,7 @@ module PastaAtlas
     get "/api/v1/pages/:slug",                             to: "api.pages.show"
 
     post "/api/v1/uploads", to: "api.uploads.create"
+    get "/api/v1/uploads/policy", to: "api.uploads.policy.show"
     patch "/api/v1/uploads/:ulid", to: "api.uploads.update"
     post "/api/v1/uploads/:ulid/presigned_posts", to: "api.uploads.presigned_posts.create"
     post "/api/v1/uploads/:ulid/verify_batch", to: "api.uploads.verify_batches.create"

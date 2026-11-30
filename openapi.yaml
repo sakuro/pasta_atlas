@@ -311,6 +311,17 @@ paths:
           description: >-
             mapshot.json could not be written to S3; the generation and the upload are rolled back, but a
             new map is kept and an existing map keeps the new name
+  /api/v1/uploads/policy:
+    get:
+      operationId: showUploadPolicy
+      summary: The limits a map upload must satisfy in this environment
+      responses:
+        "200":
+          description: The limits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadPolicy"
   /api/v1/uploads/{ulid}:
     parameters:
       - $ref: "#/components/parameters/UploadUlid"
@@ -363,7 +374,7 @@ paths:
       operationId: issuePresignedPosts
       summary: Issues presigned S3 POSTs for tile images of a pending upload (own upload only)
       description: >-
-        Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to 640 KB.
+        Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadPolicy (default 640 KiB).
         Asking again for a file already issued is a retry and does not count toward total_image_count.
       requestBody:
         required: true
@@ -977,6 +988,19 @@ components:
           type: string
         avatar_url:
           type: [string, "null"]
+    UploadPolicy:
+      type: object
+      additionalProperties: false
+      required: [max_image_bytes, max_image_count]
+      properties:
+        max_image_bytes:
+          description: The largest tile image in bytes; presigned POSTs enforce it
+          type: integer
+          minimum: 1
+        max_image_count:
+          description: The largest total_image_count createUpload accepts
+          type: integer
+          minimum: 1
     MapNameError:
       type: object
       additionalProperties: false
