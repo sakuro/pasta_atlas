@@ -14,7 +14,9 @@ RSpec.describe PastaAtlas::Settings do
       cloudfront_base_url: "https://cdn.example.com",
       aws_region: "ap-northeast-1",
       max_upload_image_bytes: "655360",
-      max_upload_image_count: "10000"
+      max_upload_image_count: "10000",
+      presigned_url_expiry: "3600",
+      stale_upload_days: "7"
     }
   end
 
@@ -50,7 +52,7 @@ RSpec.describe PastaAtlas::Settings do
     end
   end
 
-  %i[max_upload_image_bytes max_upload_image_count].each do |name|
+  %i[max_upload_image_bytes max_upload_image_count presigned_url_expiry stale_upload_days].each do |name|
     describe name.to_s do
       it "reads an integer from an environment string" do
         expect(build(name => "5").public_send(name)).to eq(5)

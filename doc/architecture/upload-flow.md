@@ -98,7 +98,7 @@ Steps 2–4 run inside a single transaction. Step 1 runs before it; if the trans
 
 1. Reject the request unless the upload is `pending` and its Map belongs to the current user
 2. Reject the request if its new S3 keys would take the number of keys of the upload above `total_image_count`; otherwise record each key in `upload_verification_keys` (the set of keys expected for this upload)
-3. Generate a presigned POST per filename (expiry: `PRESIGNED_URL_EXPIRY`, default 1 hour) with conditions `Content-Type: image/jpeg` and `content-length-range` 1..`MAX_UPLOAD_IMAGE_BYTES`
+3. Generate a presigned POST per filename (expiry: `PRESIGNED_URL_EXPIRY` seconds, 1 hour in the committed `.env.*` files and the Terraform default) with conditions `Content-Type: image/jpeg` and `content-length-range` 1..`MAX_UPLOAD_IMAGE_BYTES`
 
 ### POST /api/v1/uploads/:ulid/verify_batch
 
@@ -200,7 +200,7 @@ sequenceDiagram
 | File is not `image/jpeg` or exceeds `MAX_UPLOAD_IMAGE_BYTES` | S3 rejects the POST against the policy; upload enters error state without sending later batches. The modal checks sizes before Step 1, so this happens only when the check is bypassed or the limit was lowered after the policy was fetched. The upload stays `pending` and is removed by the [stale upload cleanup](#stale-upload-cleanup) |
 | Presigned POST expires mid-upload | S3 rejects the POST; upload enters error state |
 | Object missing after upload | `verify_batch` returns `422`; the generation and its upload are deleted and the S3 prefix is scheduled for cleanup. A retry starts from Step 1 |
-| Client closes browser during upload | Upload stays `pending`; resumable on next attempt (see below). After 7 days without activity the daily cleanup deletes the generation and its S3 objects (see [Stale upload cleanup](#stale-upload-cleanup)) |
+| Client closes browser during upload | Upload stays `pending`; resumable on next attempt (see below). After `STALE_UPLOAD_DAYS` days without activity the daily cleanup deletes the generation and its S3 objects (see [Stale upload cleanup](#stale-upload-cleanup)) |
 | S3 write fails for `mapshot.json` | Server returns `502`; Generation and Upload records are rolled back |
 
 ### Resume design
@@ -212,7 +212,7 @@ Resume relies on S3 overwrite semantics:
 
 ## Stale upload cleanup
 
-`Operations::Uploads::CleanupStale` finds uploads that are not complete and have had no activity for `STALE_UPLOAD_DAYS` days (default 7). The last activity is the creation of the upload or its latest verified key, so an upload that is still being resumed is kept. For each one it queues the generation's S3 prefix on the cleanup queue and then deletes the generation, which cascades to its uploads, events and verification keys. A prefix that cannot be queued leaves the generation in place for the next run.
+`Operations::Uploads::CleanupStale` finds uploads that are not complete and have had no activity for `STALE_UPLOAD_DAYS` days (7 in the committed `.env.*` files and the Terraform default). The last activity is the creation of the upload or its latest verified key, so an upload that is still being resumed is kept. For each one it queues the generation's S3 prefix on the cleanup queue and then deletes the generation, which cascades to its uploads, events and verification keys. A prefix that cannot be queued leaves the generation in place for the next run.
 
 Maps that lose their last generation stay as rows: they are not listed or shown without a complete generation, and a new upload reuses them.
 

@@ -68,6 +68,21 @@ variable "cloudfront_price_class" {
 variable "presigned_url_expiry" {
   type    = number
   default = 3600
+
+  validation {
+    condition     = var.presigned_url_expiry >= 1 && floor(var.presigned_url_expiry) == var.presigned_url_expiry
+    error_message = "presigned_url_expiry must be an integer of at least 1."
+  }
+}
+
+variable "stale_upload_days" {
+  type    = number
+  default = 7
+
+  validation {
+    condition     = var.stale_upload_days >= 1 && floor(var.stale_upload_days) == var.stale_upload_days
+    error_message = "stale_upload_days must be an integer of at least 1."
+  }
 }
 
 variable "max_upload_image_bytes" {
