@@ -19,6 +19,8 @@ locals {
     CLOUDFRONT_BASE_URL      = "https://${var.maps_domain_name}"
     SQS_S3_CLEANUP_QUEUE_URL = aws_sqs_queue.s3_cleanup.url
     PRESIGNED_URL_EXPIRY     = tostring(var.presigned_url_expiry)
+    MAX_UPLOAD_IMAGE_BYTES   = tostring(var.max_upload_image_bytes)
+    MAX_UPLOAD_IMAGE_COUNT   = tostring(var.max_upload_image_count)
     GITHUB_CLIENT_ID         = var.github_client_id
     DISCORD_CLIENT_ID        = var.discord_client_id
     # /var/task is read-only and Bundler needs a writable home in every function.

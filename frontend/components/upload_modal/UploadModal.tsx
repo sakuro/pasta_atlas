@@ -8,14 +8,15 @@ import {
   errorKey,
   issuePresignedPosts,
   lookupMap,
+  showUploadPolicy,
+  type UploadPolicy,
   verifyUploadBatch,
 } from "../../lib/api/client";
 import { countGraphemes, generateMapName, MAX_MAP_NAME_GRAPHEMES } from "../../lib/map-name";
 import { notifyUploadCompleted } from "../../lib/upload-events";
 import { CopyButton } from "../CopyButton";
 import { HowToUploadModal } from "./HowToUploadModal";
-
-const MAX_IMAGE_COUNT = 10_000;
+import { findImageLimitViolation, kibibytes } from "./image-limits";
 
 interface MapshotJson {
   map_id: string;
@@ -109,8 +110,19 @@ export const UploadModal = (props: { isGuest: boolean }) => {
   const [showHowTo, setShowHowTo] = createSignal(false);
   let inputRef!: HTMLInputElement;
 
+  const [policy, setPolicy] = createSignal<UploadPolicy>();
+  // Fetched while the user reads the instructions; onFilesSelected awaits it.
+  let policyRequest: Promise<UploadPolicy | undefined> = Promise.resolve(undefined);
+
   const openModal = () => {
     setState({ type: "instructions" });
+    setPolicy(undefined);
+    const request = showUploadPolicy().then(({ data }) => {
+      // A response from an earlier opening must not replace the current one.
+      if (data && request === policyRequest) setPolicy(data);
+      return data;
+    });
+    policyRequest = request;
   };
 
   const openPicker = () => {
@@ -138,11 +150,17 @@ export const UploadModal = (props: { isGuest: boolean }) => {
       setState({ type: "error", error: { msgId: "upload-error-no-images" } });
       return;
     }
-    if (imageFiles.length > MAX_IMAGE_COUNT) {
-      setState({
-        type: "error",
-        error: { msgId: "upload-error-too-many-images", msgArgs: { count: imageFiles.length, max: MAX_IMAGE_COUNT } },
-      });
+    const uploadPolicy = await policyRequest;
+    if (!uploadPolicy) {
+      setState({ type: "error", error: { msgId: "upload-error-policy" } });
+      return;
+    }
+    const violation = findImageLimitViolation(
+      imageFiles.map((f) => ({ path: relPath(f), size: f.size })),
+      uploadPolicy
+    );
+    if (violation) {
+      setState({ type: "error", error: violation });
       return;
     }
     const fileMap = new Map<string, File>();
@@ -431,6 +449,24 @@ export const UploadModal = (props: { isGuest: boolean }) => {
                         <span data-l10n-id="upload-instructions-generations" />
                       </span>
                     </p>
+                    <Show when={policy()} keyed>
+                      {(p) => (
+                        <p>
+                          <span class="icon-text">
+                            <span class="icon">
+                              <i class="fa-solid fa-circle-info" />
+                            </span>
+                            <span
+                              data-l10n-id="upload-instructions-limits"
+                              data-l10n-args={JSON.stringify({
+                                count: p.max_image_count,
+                                max: kibibytes(p.max_image_bytes),
+                              })}
+                            />
+                          </span>
+                        </p>
+                      )}
+                    </Show>
                   </div>
                 </Show>
                 <Show when={confirmingState()} keyed>

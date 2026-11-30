@@ -65,8 +65,23 @@ export type UserInfo = {
   avatar_url: string | null;
 };
 
+export type UploadPolicy = {
+  /**
+   * The largest tile image in bytes; presigned POSTs enforce it
+   */
+  max_image_bytes: number;
+  /**
+   * The largest total_image_count createUpload accepts
+   */
+  max_image_count: number;
+};
+
 export type MapNameError = {
   error: "error-map-name-blank" | "error-map-name-too-long" | "error-map-name-invalid-chars";
+};
+
+export type UploadCreationError = {
+  error: "error-map-name-blank" | "error-map-name-too-long" | "error-map-name-invalid-chars" | "error-too-many-images";
 };
 
 export type MapUlid = string;
@@ -321,7 +336,7 @@ export type CreateUploadData = {
       tick: number;
     };
     /**
-     * A JSON integer; a number with a fraction part, such as 5.0, is rejected too
+     * A JSON integer; a number with a fraction part, such as 5.0, is rejected too. At most max_image_count of showUploadPolicy.
      */
     total_image_count: number;
     /**
@@ -348,9 +363,9 @@ export type CreateUploadErrors = {
    */
   409: unknown;
   /**
-   * The name was rejected
+   * The name or the image count was rejected
    */
-  422: MapNameError;
+  422: UploadCreationError;
   /**
    * mapshot.json could not be written to S3; the generation and the upload are rolled back, but a new map is kept and an existing map keeps the new name
    */
@@ -371,6 +386,22 @@ export type CreateUploadResponses = {
 };
 
 export type CreateUploadResponse = CreateUploadResponses[keyof CreateUploadResponses];
+
+export type ShowUploadPolicyData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: "/api/v1/uploads/policy";
+};
+
+export type ShowUploadPolicyResponses = {
+  /**
+   * The limits
+   */
+  200: UploadPolicy;
+};
+
+export type ShowUploadPolicyResponse = ShowUploadPolicyResponses[keyof ShowUploadPolicyResponses];
 
 export type CompleteUploadData = {
   body: {

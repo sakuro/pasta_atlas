@@ -14,9 +14,6 @@ module PastaAtlas
           s3_client: "s3.client"
         ]
 
-        MAX_IMAGE_SIZE_BYTES = 640 * 1024
-        private_constant :MAX_IMAGE_SIZE_BYTES
-
         REQUIRED_CONTENT_TYPE = "image/jpeg"
         private_constant :REQUIRED_CONTENT_TYPE
 
@@ -69,7 +66,7 @@ module PastaAtlas
             post = bucket.presigned_post(
               key:,
               content_type: REQUIRED_CONTENT_TYPE,
-              content_length_range: 1..MAX_IMAGE_SIZE_BYTES,
+              content_length_range: 1..settings.max_upload_image_bytes,
               expires: expiry
             )
             posts[filename] = {url: post.url, fields: post.fields}

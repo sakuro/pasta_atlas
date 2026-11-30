@@ -112,7 +112,7 @@ Tracks an upload session for a generation's image files. It has no status column
 |---|---|
 | ulid | unique; referenced by client during upload |
 | generation_id | FK → Generation (1:1) |
-| total_image_count | number of tile images expected (1–10000) |
+| total_image_count | number of tile images expected (1–`MAX_UPLOAD_IMAGE_COUNT`) |
 | verification_status | enum: pending\|passed\|failed; defaults to `pending` |
 | metadata_bytes | size of mapshot.json; defaults to 0 |
 | verified_at | nullable; set when verification passes |

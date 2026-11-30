@@ -144,6 +144,7 @@ upload-copy-path-linux =
     .title = 複製路徑 — 在資料夾對話框中按 Ctrl+L 貼上
 upload-instructions-folder-subfolder = 接著選取您的地圖與世代的子資料夾。例如：
 upload-instructions-generations = 您可以上傳同一張地圖的不同世代。
+upload-instructions-limits = 最多可上傳 { $count } 張圖片，每張不超過 { $max } KiB。
 upload-select-folder = 選取資料夾
 upload-cancel = 取消
 upload-map-title = 地圖標題
@@ -160,6 +161,8 @@ upload-close = 關閉
 upload-dismiss = 關閉
 upload-error-no-images = 資料夾中沒有圖片（.jpg）。
 upload-error-too-many-images = 圖片過多（{ $count } 張）。上限為 { $max } 張。
+upload-error-image-too-large = { $file } 過大。每張圖片不得超過 { $max } KiB。
+upload-error-policy = 無法取得上傳限制。
 upload-error-not-found = 在選取的資料夾中未找到 mapshot.json。
 upload-error-parse = 無法解析 mapshot.json。
 upload-error-conflict = 此世代已上傳過。
@@ -222,6 +225,7 @@ map-delete-cancel-button = 取消
 error-map-name-blank = 地圖名稱不得為空。
 error-map-name-too-long = 地圖名稱不得超過 30 個字元。
 error-map-name-invalid-chars = 地圖名稱包含不允許的字元。
+error-too-many-images = 圖片過多。
 
 ## Map info modal
 map-info-title = 地圖資訊

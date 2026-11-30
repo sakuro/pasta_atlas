@@ -70,6 +70,26 @@ variable "presigned_url_expiry" {
   default = 3600
 }
 
+variable "max_upload_image_bytes" {
+  type    = number
+  default = 655360
+
+  validation {
+    condition     = var.max_upload_image_bytes >= 1 && floor(var.max_upload_image_bytes) == var.max_upload_image_bytes
+    error_message = "max_upload_image_bytes must be an integer of at least 1."
+  }
+}
+
+variable "max_upload_image_count" {
+  type    = number
+  default = 10000
+
+  validation {
+    condition     = var.max_upload_image_count >= 1 && floor(var.max_upload_image_count) == var.max_upload_image_count
+    error_message = "max_upload_image_count must be an integer of at least 1."
+  }
+}
+
 variable "github_client_id" {
   type    = string
   default = "Ov23liGNU3RVMN2XrLUC"

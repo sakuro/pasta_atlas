@@ -144,6 +144,7 @@ upload-copy-path-linux =
     .title = 경로 복사 — 폴더 대화상자에서 Ctrl+L을 눌러 붙여넣기
 upload-instructions-folder-subfolder = 이어서 맵과 세대의 하위 폴더를 선택해 주세요. 예:
 upload-instructions-generations = 기존 맵의 다른 세대도 업로드할 수 있습니다.
+upload-instructions-limits = 이미지는 최대 { $count }장, 한 장당 { $max } KiB까지 업로드할 수 있습니다.
 upload-select-folder = 폴더 선택
 upload-cancel = 취소
 upload-map-title = 맵 제목
@@ -160,6 +161,8 @@ upload-close = 닫기
 upload-dismiss = 닫기
 upload-error-no-images = 폴더에 이미지(.jpg)가 없습니다.
 upload-error-too-many-images = 이미지가 너무 많습니다({ $count }개). 최대 { $max }개입니다.
+upload-error-image-too-large = { $file } 파일이 너무 큽니다. 이미지 한 장당 최대 { $max } KiB입니다.
+upload-error-policy = 업로드 제한을 불러오지 못했습니다.
 upload-error-not-found = 선택한 폴더에서 mapshot.json을 찾을 수 없습니다.
 upload-error-parse = mapshot.json을 파싱하는 데 실패했습니다.
 upload-error-conflict = 이 세대는 이미 업로드되었습니다.
@@ -222,6 +225,7 @@ map-delete-cancel-button = 취소
 error-map-name-blank = 맵 이름을 입력해 주세요.
 error-map-name-too-long = 맵 이름은 30자 이하여야 합니다.
 error-map-name-invalid-chars = 맵 이름에 허용되지 않는 문자가 포함되어 있습니다.
+error-too-many-images = 이미지가 너무 많습니다.
 
 ## Map info modal
 map-info-title = 맵 정보

@@ -144,6 +144,7 @@ upload-copy-path-linux =
     .title = パスをコピー — フォルダーダイアログで Ctrl+L を押して貼り付け
 upload-instructions-folder-subfolder = 続いてマップと世代のサブフォルダーを選択してください。例:
 upload-instructions-generations = 既存マップの異なる世代もアップロードできます。
+upload-instructions-limits = 画像は { $count } 枚まで、1枚あたり { $max } KiB までアップロードできます。
 upload-select-folder = フォルダーを選択
 upload-cancel = キャンセル
 upload-map-title = マップタイトル
@@ -160,6 +161,8 @@ upload-close = 閉じる
 upload-dismiss = 閉じる
 upload-error-no-images = フォルダに画像（.jpg）がありません。
 upload-error-too-many-images = 画像が多すぎます（{ $count }枚）。上限は { $max } 枚です。
+upload-error-image-too-large = { $file } が大きすぎます。画像1枚あたり { $max } KiB までです。
+upload-error-policy = アップロード上限の取得に失敗しました。
 upload-error-not-found = 選択したフォルダーに mapshot.json が見つかりませんでした。
 upload-error-parse = mapshot.json の解析に失敗しました。
 upload-error-conflict = この世代はすでにアップロード済みです。
@@ -222,6 +225,7 @@ map-delete-cancel-button = キャンセル
 error-map-name-blank = マップ名を入力してください。
 error-map-name-too-long = マップ名は30文字以内にしてください。
 error-map-name-invalid-chars = マップ名に使用できない文字が含まれています。
+error-too-many-images = 画像が多すぎます。
 
 ## Map info modal
 map-info-title = マップ情報

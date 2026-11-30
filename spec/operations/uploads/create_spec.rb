@@ -27,6 +27,22 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       end
     end
 
+    context "with a configured image count limit" do
+      let(:settings) { double("Settings", s3_bucket: Hanami.app["settings"].s3_bucket, max_upload_image_count: 5) }
+      let(:operation) { PastaAtlas::Operations::Uploads::Create.new(settings:) }
+
+      it "accepts an upload at the limit" do
+        expect(operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")).to be_success
+      end
+
+      it "rejects an upload above the limit before creating a map" do
+        result = operation.call(user_id: user.id, metadata:, total_image_count: 6, display_name: "My Map")
+
+        expect(result.failure).to eq([:invalid, "error-too-many-images"])
+        expect(map_repo.find_by_user_and_mapshot_id(user_id: user.id, mapshot_map_id: "ae8ec3ab")).to be_nil
+      end
+    end
+
     context "when a pending upload already exists for the generation" do
       let(:map) { Factory[:map, user:, mapshot_map_id: "ae8ec3ab"] }
       let(:generation) do

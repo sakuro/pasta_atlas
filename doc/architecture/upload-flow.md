@@ -30,7 +30,7 @@ Avatar images use a separate prefix: `{user_name}/avatar/{ulid}.{ext}`
   → If user cancels: stay in instructions state (modal remains open)
   → If mapshot.json not found in FileList: show error state
   → If mapshot.json is not valid JSON, or lacks string map_id/unique_id or an integer tick: show error state
-  → If no image or more than 10,000 images: show error state
+  → If no image, more images than max_image_count, or an image larger than max_image_bytes (GET /api/v1/uploads/policy, fetched when the modal opens): show error state; nothing is uploaded
   → If mapshot.json found: parse and proceed to confirming
 
 [confirming]
@@ -69,7 +69,7 @@ Avatar images use a separate prefix: `{user_name}/avatar/{ulid}.{ext}`
 
 - `mapshot.json` is sent in Step 1 body; the server writes it to S3 directly. The client does not request a presigned POST for it.
 - File paths are relative paths within the selected directory (e.g. `s1zoom_4/tile_0_0.jpg`).
-- Presigned POSTs are used instead of presigned PUTs because a POST policy can bound the object: `Content-Type` must be `image/jpeg` and the size must be 1 byte to 640 KB (`content-length-range`). A presigned PUT URL cannot enforce a size limit.
+- Presigned POSTs are used instead of presigned PUTs because a POST policy can bound the object: `Content-Type` must be `image/jpeg` and the size must be 1 byte to `MAX_UPLOAD_IMAGE_BYTES` (default 640 KiB) (`content-length-range`). A presigned PUT URL cannot enforce a size limit.
 - S3 writes are atomic: each file either fully succeeds or fully fails. Re-uploading an existing key overwrites it.
 - The browser uploads directly to the S3 bucket, so its CORS policy must allow `POST` (see [infrastructure](../operations/infrastructure.md#s3-bucket-policy)).
 
@@ -78,6 +78,8 @@ Avatar images use a separate prefix: `{user_name}/avatar/{ulid}.{ext}`
 Parameter validation and error responses are specified by the Uploads operations of [openapi.yaml](../../openapi.yaml); this section covers what the server does.
 
 ### POST /api/v1/uploads
+
+A `total_image_count` above `MAX_UPLOAD_IMAGE_COUNT` (default 10,000) is rejected with `422 error-too-many-images` before anything is created.
 
 1. Find or create `Map` by `(user_id, mapshot_map_id)` using `INSERT ... ON CONFLICT DO NOTHING`. If the map already exists, its display name is replaced with the submitted `name`
    - A plain transaction is insufficient under `READ COMMITTED`: two concurrent requests can both find "not found" before either inserts
@@ -96,7 +98,7 @@ Steps 2–4 run inside a single transaction. Step 1 runs before it; if the trans
 
 1. Reject the request unless the upload is `pending` and its Map belongs to the current user
 2. Reject the request if its new S3 keys would take the number of keys of the upload above `total_image_count`; otherwise record each key in `upload_verification_keys` (the set of keys expected for this upload)
-3. Generate a presigned POST per filename (expiry: `PRESIGNED_URL_EXPIRY`, default 1 hour) with conditions `Content-Type: image/jpeg` and `content-length-range` 1..640 KB
+3. Generate a presigned POST per filename (expiry: `PRESIGNED_URL_EXPIRY`, default 1 hour) with conditions `Content-Type: image/jpeg` and `content-length-range` 1..`MAX_UPLOAD_IMAGE_BYTES`
 
 ### POST /api/v1/uploads/:ulid/verify_batch
 
@@ -106,6 +108,10 @@ Steps 2–4 run inside a single transaction. Step 1 runs before it; if the trans
 4. Otherwise mark the keys verified and record each object size on its `upload_verification_keys` row. A filename that `presigned_posts` did not issue has no row and is not recorded
 
 Verification makes the size recorded in the database reflect what is actually in S3, independent of the client.
+
+### GET /api/v1/uploads/policy
+
+Returns `max_image_bytes` and `max_image_count`, the current values of `MAX_UPLOAD_IMAGE_BYTES` and `MAX_UPLOAD_IMAGE_COUNT`. No authentication is required.
 
 ### PATCH /api/v1/uploads/:ulid
 
@@ -158,7 +164,7 @@ sequenceDiagram
         IPP-->>Client: { filename: { url, fields } }
 
         Note over Client,S3: Step 2b — direct S3 POST
-        Client->>S3: POST multipart (policy: image/jpeg, 1..640KB)
+        Client->>S3: POST multipart (policy: image/jpeg, 1..MAX_UPLOAD_IMAGE_BYTES)
         S3-->>Client: 204 No Content
 
         Note over Client,S3: Step 2c — POST /verify_batch
@@ -191,7 +197,7 @@ sequenceDiagram
 |---|---|
 | Directory has no `mapshot.json` | Client-side validation; show error before upload starts |
 | Generation already fully uploaded | Server returns `409 Conflict` |
-| File is not `image/jpeg` or exceeds 640 KB | S3 rejects the POST against the policy; upload enters error state |
+| File is not `image/jpeg` or exceeds `MAX_UPLOAD_IMAGE_BYTES` | S3 rejects the POST against the policy; upload enters error state without sending later batches. The modal checks sizes before Step 1, so this happens only when the check is bypassed or the limit was lowered after the policy was fetched. The upload stays `pending` and is removed by the [stale upload cleanup](#stale-upload-cleanup) |
 | Presigned POST expires mid-upload | S3 rejects the POST; upload enters error state |
 | Object missing after upload | `verify_batch` returns `422`; the generation and its upload are deleted and the S3 prefix is scheduled for cleanup. A retry starts from Step 1 |
 | Client closes browser during upload | Upload stays `pending`; resumable on next attempt (see below). After 7 days without activity the daily cleanup deletes the generation and its S3 objects (see [Stale upload cleanup](#stale-upload-cleanup)) |
