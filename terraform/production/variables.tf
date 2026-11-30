@@ -70,6 +70,16 @@ variable "presigned_url_expiry" {
   default = 3600
 }
 
+variable "max_upload_image_bytes" {
+  type    = number
+  default = 655360
+}
+
+variable "max_upload_image_count" {
+  type    = number
+  default = 10000
+}
+
 variable "github_client_id" {
   type    = string
   default = "Ov23liGNU3RVMN2XrLUC"

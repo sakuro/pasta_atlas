@@ -28,6 +28,21 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
       expect(posts.values).to all(match(url: be_a(String), fields: be_a(Hash)))
     end
 
+    context "with a configured image size limit" do
+      let(:app_settings) { Hanami.app["settings"] }
+      let(:settings) do
+        double("Settings", s3_bucket: app_settings.s3_bucket, presigned_url_expiry: 3600, max_upload_image_bytes: 1234)
+      end
+      let(:operation) { PastaAtlas::Operations::Uploads::IssuePresignedPosts.new(settings:) }
+
+      it "bounds each POST by the setting" do
+        posts = operation.call(upload_ulid: upload.ulid, filenames:, user_id: user.id).value!
+
+        conditions = posts.values.map {|post| JSON.parse(Base64.decode64(post[:fields]["policy"]))["conditions"] }
+        expect(conditions).to all(include(["content-length-range", 1, 1234]))
+      end
+    end
+
     context "when the filenames would exceed the total image count of the upload" do
       let!(:upload) { Factory[:upload, generation:, total_image_count: 3] }
       let(:key_repo) { Hanami.app["repos.upload_verification_key_repo"] }
