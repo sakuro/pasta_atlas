@@ -39,7 +39,7 @@ group :development do
   gem "rubocop-capybara", "3.1.0"
   gem "rubocop-performance", "1.27.0"
   gem "rubocop-rake", "0.7.1"
-  gem "rubocop-rspec", "3.10.2"
+  gem "rubocop-rspec", "3.11.0"
   gem "rubocop-sequel", "0.4.1"
   gem "rubocop-thread_safety", "0.8.0"
 
