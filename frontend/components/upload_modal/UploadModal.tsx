@@ -116,10 +116,13 @@ export const UploadModal = (props: { isGuest: boolean }) => {
 
   const openModal = () => {
     setState({ type: "instructions" });
-    policyRequest = showUploadPolicy().then(({ data }) => {
-      if (data) setPolicy(data);
+    setPolicy(undefined);
+    const request = showUploadPolicy().then(({ data }) => {
+      // A response from an earlier opening must not replace the current one.
+      if (data && request === policyRequest) setPolicy(data);
       return data;
     });
+    policyRequest = request;
   };
 
   const openPicker = () => {
