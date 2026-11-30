@@ -37,6 +37,14 @@ variable "maps_additional_domain_names" {
 variable "cloudflare_zone_names" {
   type    = list(string)
   default = ["pasta-atlas.app", "layer8.works"]
+
+  validation {
+    condition = alltrue([
+      for name in concat([var.app_domain_name], var.app_additional_domain_names, [var.maps_domain_name], var.maps_additional_domain_names) :
+      length([for zone in var.cloudflare_zone_names : zone if name == zone || endswith(name, ".${zone}")]) == 1
+    ])
+    error_message = "Every application and tiles domain name must be in exactly one of cloudflare_zone_names."
+  }
 }
 
 variable "allowed_origins" {

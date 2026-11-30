@@ -2,19 +2,17 @@ locals {
   app_domain_names  = concat([var.app_domain_name], var.app_additional_domain_names)
   maps_domain_names = concat([var.maps_domain_name], var.maps_additional_domain_names)
 
-  # The Cloudflare zone of each domain name, or null when it is in none of them. ACM validation
-  # records belong to the zone of the domain they validate.
+  # The Cloudflare zone of each domain name. ACM validation records belong to the zone of the domain
+  # they validate. The validation of cloudflare_zone_names ensures that every name has one.
   cloudflare_zone_of = {
     for name in concat(local.app_domain_names, local.maps_domain_names) :
     name => one([for zone in var.cloudflare_zone_names : zone if name == zone || endswith(name, ".${zone}")])
   }
-  cloudflare_app_domain_names  = [for name in local.app_domain_names : name if local.cloudflare_zone_of[name] != null]
-  cloudflare_maps_domain_names = [for name in local.maps_domain_names : name if local.cloudflare_zone_of[name] != null]
 }
 
 # A CNAME at the zone apex is allowed because Cloudflare flattens it.
 resource "cloudflare_dns_record" "app" {
-  for_each = toset(local.cloudflare_app_domain_names)
+  for_each = toset(local.app_domain_names)
 
   zone_id = data.cloudflare_zone.managed[local.cloudflare_zone_of[each.value]].id
   name    = each.value
@@ -26,7 +24,7 @@ resource "cloudflare_dns_record" "app" {
 }
 
 resource "cloudflare_dns_record" "maps" {
-  for_each = toset(local.cloudflare_maps_domain_names)
+  for_each = toset(local.maps_domain_names)
 
   zone_id = data.cloudflare_zone.managed[local.cloudflare_zone_of[each.value]].id
   name    = each.value
