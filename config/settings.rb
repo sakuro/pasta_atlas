@@ -16,8 +16,8 @@ module PastaAtlas
     # Settings has its own Types constant (Hanami's), so the application's types are qualified.
     cloudfront_base_url_type = Hanami.env?(:development, :test) ? PastaAtlas::Types::LocalCloudFrontBaseURL : PastaAtlas::Types::CloudFrontBaseURL
     setting :cloudfront_base_url, constructor: cloudfront_base_url_type
-    setting :presigned_url_expiry, default: 3600, constructor: Types::Params::Integer
-    setting :stale_upload_days, default: 7, constructor: Types::Params::Integer
+    setting :presigned_url_expiry, constructor: Types::Params::Integer.constrained(gteq: 1)
+    setting :stale_upload_days, constructor: Types::Params::Integer.constrained(gteq: 1)
     setting :max_upload_image_bytes, constructor: Types::Params::Integer.constrained(gteq: 1)
     setting :max_upload_image_count, constructor: Types::Params::Integer.constrained(gteq: 1)
     setting :sqs_s3_cleanup_queue_url, constructor: Types::String

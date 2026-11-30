@@ -106,6 +106,7 @@ The Lambda functions receive env vars from `lambda.tf`; secrets are fetched from
 | `S3_BUCKET` | mapshots bucket (`s3_bucket_name` output) |
 | `CLOUDFRONT_BASE_URL` | `https://` + `maps_domain_name` |
 | `PRESIGNED_URL_EXPIRY` | `presigned_url_expiry` variable (3600) |
+| `STALE_UPLOAD_DAYS` | `stale_upload_days` variable (7) |
 | `MAX_UPLOAD_IMAGE_BYTES` | `max_upload_image_bytes` variable (655360) |
 | `MAX_UPLOAD_IMAGE_COUNT` | `max_upload_image_count` variable (10000) |
 | `GITHUB_CLIENT_ID`, `DISCORD_CLIENT_ID` | `github_client_id`, `discord_client_id` variables |
