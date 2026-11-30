@@ -11,7 +11,7 @@ module PastaAtlas
     setting :github_client_id, constructor: Types::String
     setting :github_client_secret, constructor: Types::String
     setting :steam_web_api_key, constructor: Types::String
-    setting :aws_region, default: "ap-northeast-1", constructor: Types::String
+    setting :aws_region, constructor: Types::String
     setting :s3_bucket, constructor: Types::String
     # Settings has its own Types constant (Hanami's), so the application's types are qualified.
     cloudfront_base_url_type = Hanami.env?(:development, :test) ? PastaAtlas::Types::LocalCloudFrontBaseURL : PastaAtlas::Types::CloudFrontBaseURL
