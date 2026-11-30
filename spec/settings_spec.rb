@@ -12,6 +12,7 @@ RSpec.describe PastaAtlas::Settings do
       s3_bucket: "bucket",
       sqs_s3_cleanup_queue_url: "http://localhost:4566/000000000000/queue",
       cloudfront_base_url: "https://cdn.example.com",
+      aws_region: "ap-northeast-1",
       max_upload_image_bytes: "655360",
       max_upload_image_count: "10000"
     }
@@ -40,6 +41,12 @@ RSpec.describe PastaAtlas::Settings do
     # The HTTPS requirement of production is covered by the CloudFrontBaseURL examples in types_spec.rb.
     it "accepts an http URL in the test environment" do
       expect(build("http://localhost:4566/bucket").cloudfront_base_url).to be_a(URI::HTTP)
+    end
+  end
+
+  describe "aws_region" do
+    it "is required" do
+      expect { PastaAtlas::Settings.new(**required_values.except(:aws_region)) }.to raise_error(Hanami::Settings::InvalidSettingsError, /aws_region/)
     end
   end
 
