@@ -14,10 +14,6 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.0"
     }
-    gandi = {
-      source  = "go-gandi/gandi"
-      version = "~> 2.0"
-    }
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
@@ -53,8 +49,6 @@ provider "aws" {
     }
   }
 }
-
-provider "gandi" {}
 
 provider "cloudflare" {}
 
