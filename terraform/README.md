@@ -38,8 +38,6 @@ The HCP Terraform organization and workspace are not written in `main.tf`. The p
 
 HCP Terraform authenticates with a team API token (organization tokens cannot lock or write state). Store it in 1Password as the `credential` field of the `HCP Terraform` item, which the project's `fnox.toml` refers to as `TF_TOKEN_app_terraform_io`; the `terraform:*` tasks run terraform through `fnox exec` for `production`, which exports it.
 
-The Gandi provider (`provider "gandi" {}` in `main.tf`) reads its personal access token from `GANDI_PERSONAL_ACCESS_TOKEN`, which is supplied the same way. `plan` and `apply` need it for the DNS records in `acm.tf` and `dns.tf`.
-
 The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also defined in the project's `fnox.toml`. The token is limited to the `pasta-atlas.app` and `layer8.works` zones (DNS Write and Zone Read).
 
 ## Before First Use
