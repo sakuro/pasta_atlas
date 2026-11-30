@@ -235,7 +235,7 @@ export const completeUpload = <ThrowOnError extends boolean = false>(
 /**
  * Issues presigned S3 POSTs for tile images of a pending upload (own upload only)
  *
- * Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadPolicy (default 640 KiB). Asking again for a file already issued is a retry and does not count toward total_image_count.
+ * Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadPolicy. Asking again for a file already issued is a retry and does not count toward total_image_count.
  */
 export const issuePresignedPosts = <ThrowOnError extends boolean = false>(
   options: Options<IssuePresignedPostsData, ThrowOnError>
