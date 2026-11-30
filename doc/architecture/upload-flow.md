@@ -69,7 +69,7 @@ Avatar images use a separate prefix: `{user_name}/avatar/{ulid}.{ext}`
 
 - `mapshot.json` is sent in Step 1 body; the server writes it to S3 directly. The client does not request a presigned POST for it.
 - File paths are relative paths within the selected directory (e.g. `s1zoom_4/tile_0_0.jpg`).
-- Presigned POSTs are used instead of presigned PUTs because a POST policy can bound the object: `Content-Type` must be `image/jpeg` and the size must be 1 byte to `MAX_UPLOAD_IMAGE_BYTES` (default 640 KiB) (`content-length-range`). A presigned PUT URL cannot enforce a size limit.
+- Presigned POSTs are used instead of presigned PUTs because a POST policy can bound the object: `Content-Type` must be `image/jpeg` and the size must be 1 byte to `MAX_UPLOAD_IMAGE_BYTES` (`content-length-range`; 640 KiB in the committed `.env.*` files and the Terraform default). A presigned PUT URL cannot enforce a size limit.
 - S3 writes are atomic: each file either fully succeeds or fully fails. Re-uploading an existing key overwrites it.
 - The browser uploads directly to the S3 bucket, so its CORS policy must allow `POST` (see [infrastructure](../operations/infrastructure.md#s3-bucket-policy)).
 
@@ -79,7 +79,7 @@ Parameter validation and error responses are specified by the Uploads operations
 
 ### POST /api/v1/uploads
 
-A `total_image_count` above `MAX_UPLOAD_IMAGE_COUNT` (default 10,000) is rejected with `422 error-too-many-images` before anything is created.
+A `total_image_count` above `MAX_UPLOAD_IMAGE_COUNT` (10,000 in the committed `.env.*` files and the Terraform default) is rejected with `422 error-too-many-images` before anything is created.
 
 1. Find or create `Map` by `(user_id, mapshot_map_id)` using `INSERT ... ON CONFLICT DO NOTHING`. If the map already exists, its display name is replaced with the submitted `name`
    - A plain transaction is insufficient under `READ COMMITTED`: two concurrent requests can both find "not found" before either inserts
