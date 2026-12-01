@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::PresignedPosts::Create, :db do
   let(:issue_presigned_posts) { instance_double(PastaAtlas::Operations::Uploads::IssuePresignedPosts) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Uploads::PresignedPosts::Create.new(issue_presigned_posts:, actor_resolver:) }
 

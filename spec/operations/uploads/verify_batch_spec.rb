@@ -35,7 +35,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::VerifyBatch do
   let(:generation) { double("Generation", id: 10, map_id: 20, mapshot_unique_id: "550f41a9") }
   let(:map) { double("Map", id: 20, user_id: 30, mapshot_map_id: "ae8ec3ab") }
   let(:user) { double("User", id: 30, name: "testuser") }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: user.id] }
   let(:filenames) { ["s0zoom_4/tile_0_0.jpg", "s0zoom_4/tile_0_1.jpg"] }
 
   before do
@@ -55,7 +55,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::VerifyBatch do
     end
 
     context "when the upload belongs to another user" do
-      let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 99)] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user_id: 99] }
 
       before { allow(s3_client).to receive(:head_object) }
 

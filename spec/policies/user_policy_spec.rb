@@ -3,8 +3,8 @@
 RSpec.describe PastaAtlas::Policies::UserPolicy do
   let(:user) { double("User", id: 1, public_profile?: true) }
   let(:system_user) { double("User", id: 3, public_profile?: false) }
-  let(:self_actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
-  let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 2)] }
+  let(:self_actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:other) { PastaAtlas::Actor::SignedIn[user_id: 2] }
   let(:anonymous) { PastaAtlas::Actor::Anonymous[] }
 
   def authorize(actor, target, rule) = PastaAtlas::Policies::UserPolicy.new(actor, target).authorize(rule)

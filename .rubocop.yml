@@ -69,7 +69,6 @@ RSpec/SpecFilePathFormat:
 RSpec/VerifiedDoubles:
   Exclude:
     - spec/actions/**/*.rb
-    - spec/actor_spec.rb
     - spec/operations/**/*.rb
     - spec/policies/**/*.rb
     - spec/policy_spec.rb

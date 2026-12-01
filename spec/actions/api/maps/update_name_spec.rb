@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::UpdateName do
   let(:update_map_name) { instance_double(PastaAtlas::Operations::Maps::UpdateName) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Maps::UpdateName.new(actor_resolver:, update_map_name:) }
 

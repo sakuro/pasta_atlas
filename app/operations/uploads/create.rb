@@ -10,6 +10,7 @@ module PastaAtlas
           "repos.generation_repo",
           "repos.upload_event_repo",
           "repos.upload_repo",
+          "repos.user_repo",
           "settings",
           find_or_create_map: "operations.maps.find_or_create",
           s3_client: "s3.client"
@@ -22,7 +23,8 @@ module PastaAtlas
           mapshot_map_id = metadata["map_id"]
           mapshot_unique_id = metadata["unique_id"]
           tick = metadata["tick"]
-          user = step Policies::MapPolicy.authorize_upload(actor)
+          user_id = step Policies::MapPolicy.authorize_upload(actor)
+          user = user_repo.find_by_id!(user_id)
           step validate_total_image_count(total_image_count)
           step validate_display_name(display_name)
 

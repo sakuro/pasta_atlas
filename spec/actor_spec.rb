@@ -12,19 +12,17 @@ RSpec.describe PastaAtlas::Actor do
   end
 
   describe PastaAtlas::Actor::SignedIn do
-    let(:user) { double("User", id: 1) }
-
     it "is signed in" do
-      expect(PastaAtlas::Actor::SignedIn[user:].signed_in?).to be(true)
+      expect(PastaAtlas::Actor::SignedIn[user_id: 1].signed_in?).to be(true)
     end
 
-    it "carries the user" do
-      expect(PastaAtlas::Actor::SignedIn[user:].user).to be(user)
+    it "carries the id of the user" do
+      expect(PastaAtlas::Actor::SignedIn[user_id: 1].user_id).to eq(1)
     end
 
     it "is signed in as its own user only" do
-      expect(PastaAtlas::Actor::SignedIn[user:].signed_in_as?(1)).to be(true)
-      expect(PastaAtlas::Actor::SignedIn[user:].signed_in_as?(2)).to be(false)
+      expect(PastaAtlas::Actor::SignedIn[user_id: 1].signed_in_as?(1)).to be(true)
+      expect(PastaAtlas::Actor::SignedIn[user_id: 1].signed_in_as?(2)).to be(false)
     end
   end
 end

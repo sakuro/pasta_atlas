@@ -3,8 +3,8 @@
 RSpec.describe PastaAtlas::Policies::UploadPolicy do
   let(:upload) { double("Upload") }
   let(:map) { double("Map", user_id: 1) }
-  let(:owner) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
-  let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 2)] }
+  let(:owner) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:other) { PastaAtlas::Actor::SignedIn[user_id: 2] }
   let(:anonymous) { PastaAtlas::Actor::Anonymous[] }
 
   def authorize(actor, rule) = PastaAtlas::Policies::UploadPolicy.new(actor, upload:, map:).authorize(rule)

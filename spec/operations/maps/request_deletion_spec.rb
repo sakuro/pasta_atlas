@@ -10,7 +10,7 @@ RSpec.describe PastaAtlas::Operations::Maps::RequestDeletion do
   let(:operation) { PastaAtlas::Operations::Maps::RequestDeletion.new(map_repo:, user_repo:, settings:, sqs_client:) }
 
   let(:owner_user) { double("User", id: 1, name: "alice") }
-  let(:owner) { PastaAtlas::Actor::SignedIn[user: owner_user] }
+  let(:owner) { PastaAtlas::Actor::SignedIn[user_id: owner_user.id] }
   let(:map) { double("Map", id: 10, ulid: "01MAP1", user_id: 1, mapshot_map_id: "map-abc") }
 
   before do
@@ -42,7 +42,7 @@ RSpec.describe PastaAtlas::Operations::Maps::RequestDeletion do
     end
 
     context "when the actor does not own the map" do
-      let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 99, name: "mallory")] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user_id: 99] }
 
       it "returns failure with :forbidden and deletes nothing" do
         result = operation.call(ulid: "01MAP1", actor: other)

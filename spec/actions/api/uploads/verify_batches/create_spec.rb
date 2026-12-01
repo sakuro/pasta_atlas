@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::VerifyBatches::Create do
   let(:verify_batch) { instance_double(PastaAtlas::Operations::Uploads::VerifyBatch) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Uploads::VerifyBatches::Create.new(actor_resolver:, verify_batch:) }
 

@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::Update, :db do
   let(:update_status) { instance_double(PastaAtlas::Operations::Uploads::UpdateStatus) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Uploads::Update.new(update_status:, actor_resolver:) }
 

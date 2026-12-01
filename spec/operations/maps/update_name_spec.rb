@@ -4,7 +4,7 @@ RSpec.describe PastaAtlas::Operations::Maps::UpdateName do
   let(:map_repo) { instance_double(PastaAtlas::Repos::MapRepo) }
   let(:operation) { PastaAtlas::Operations::Maps::UpdateName.new(map_repo:) }
 
-  let(:owner) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:owner) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:map) { double("Map", id: 10, ulid: "01MAP1", user_id: 1) }
   let(:renamed_map) { double("Map", id: 10, display_name: "New Name") }
 
@@ -34,7 +34,7 @@ RSpec.describe PastaAtlas::Operations::Maps::UpdateName do
     end
 
     context "when the actor does not own the map" do
-      let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 99)] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user_id: 99] }
 
       it "returns failure with :forbidden and renames nothing" do
         result = operation.call(ulid: "01MAP1", display_name: "New Name", actor: other)

@@ -2,8 +2,8 @@
 
 RSpec.describe PastaAtlas::Policies::MapPolicy do
   let(:map) { double("Map", user_id: 1) }
-  let(:owner) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
-  let(:other) { PastaAtlas::Actor::SignedIn[user: double("User", id: 2)] }
+  let(:owner) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:other) { PastaAtlas::Actor::SignedIn[user_id: 2] }
   let(:anonymous) { PastaAtlas::Actor::Anonymous[] }
 
   def authorize(actor, rule) = PastaAtlas::Policies::MapPolicy.new(actor, map).authorize(rule)
@@ -23,8 +23,8 @@ RSpec.describe PastaAtlas::Policies::MapPolicy do
   end
 
   describe ".authorize_upload" do
-    it "succeeds with the user of a signed-in actor" do
-      expect(PastaAtlas::Policies::MapPolicy.authorize_upload(owner)).to eq(Success(owner.user))
+    it "succeeds with the user id of a signed-in actor" do
+      expect(PastaAtlas::Policies::MapPolicy.authorize_upload(owner)).to eq(Success(1))
     end
 
     it "asks an anonymous actor to sign in" do

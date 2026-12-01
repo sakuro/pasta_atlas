@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::Lookup do
   let(:find_map) { instance_double(PastaAtlas::Operations::Maps::FindByMapshotId) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Maps::Lookup.new(actor_resolver:, find_map:) }
 

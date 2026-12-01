@@ -7,7 +7,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
   let(:s3_client) { Hanami.app["s3.client"] }
 
   let(:user) { Factory[:user, name: "testuser"] }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: user.id] }
   let(:metadata) { {"map_id" => "ae8ec3ab", "unique_id" => "550f41a9", "tick" => 1000} }
 
   describe "#call" do

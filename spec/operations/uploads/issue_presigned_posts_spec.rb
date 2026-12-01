@@ -6,7 +6,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
   let(:upload_event_repo) { Hanami.app["repos.upload_event_repo"] }
 
   let(:user) { Factory[:user, name: "testuser"] }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: user.id] }
   let(:map) { Factory[:map, user:, mapshot_map_id: "ae8ec3ab"] }
   let(:generation) do
     Factory[:generation,
@@ -93,7 +93,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
     end
 
     context "when the upload belongs to another user" do
-      let(:other) { PastaAtlas::Actor::SignedIn[user: Factory[:user, name: "otheruser"]] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user_id: Factory[:user, name: "otheruser"].id] }
 
       it "returns a not_found failure" do
         result = operation.call(upload_ulid: upload.ulid, filenames:, actor: other)

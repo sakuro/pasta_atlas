@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::DeletionRequests::Create do
   let(:request_deletion) { instance_double(PastaAtlas::Operations::Maps::RequestDeletion) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) { PastaAtlas::Actions::API::Maps::DeletionRequests::Create.new(actor_resolver:, request_deletion:) }
 

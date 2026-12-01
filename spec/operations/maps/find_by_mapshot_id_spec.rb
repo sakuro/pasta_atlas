@@ -3,7 +3,7 @@
 RSpec.describe PastaAtlas::Operations::Maps::FindByMapshotId do
   let(:map_repo) { instance_double(PastaAtlas::Repos::MapRepo) }
   let(:operation) { PastaAtlas::Operations::Maps::FindByMapshotId.new(map_repo:) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
 
   describe "#call" do
     context "when a map of the actor is found" do

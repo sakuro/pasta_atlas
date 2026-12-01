@@ -10,7 +10,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
   let(:generation) { generation_repo.find_by_id!(upload.generation_id) }
   let(:map) { map_repo.find_by_id!(generation.map_id) }
   let(:user) { user_repo.find_by_id!(map.user_id) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: user.id] }
 
   # Earlier than the transaction time, which the database uses for the events the operation appends.
   before { Factory[:upload_event, upload:, event_type: "pending", occurred_at: Time.new(2020, 1, 1, 0, 0, 0, "+00:00")] }
@@ -121,7 +121,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
     end
 
     context "when the upload belongs to another user" do
-      let(:other) { PastaAtlas::Actor::SignedIn[user: Factory[:user]] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user_id: Factory[:user].id] }
 
       it "returns a not_found failure" do
         result = operation.call(upload_ulid: upload.ulid, actor: other)

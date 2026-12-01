@@ -10,10 +10,9 @@ RSpec.describe PastaAtlas::Resolvers::ActorResolver do
     end
 
     it "resolves a known user to a signed-in actor" do
-      user = double("User", id: 1)
-      allow(user_repo).to receive(:find_by_id).with(1).and_return(user)
+      allow(user_repo).to receive(:find_by_id).with(1).and_return(double("User", id: 1))
 
-      expect(resolver.call(1)).to eq(PastaAtlas::Actor::SignedIn[user:])
+      expect(resolver.call(1)).to eq(PastaAtlas::Actor::SignedIn[user_id: 1])
     end
 
     it "resolves a user who no longer exists to an anonymous actor" do

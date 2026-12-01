@@ -2,7 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
   let(:create_upload) { instance_double(PastaAtlas::Operations::Uploads::Create) }
-  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
   let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) do
     PastaAtlas::Actions::API::Uploads::Create.new(create_upload:, actor_resolver:)
