@@ -15,10 +15,6 @@ module PastaAtlas
               required(:display_name).filled(:string)
             end
 
-            rule(:display_name) do
-              key.failure("must not be blank") if value.strip.empty?
-            end
-
             rule(:metadata) do
               # The metadata is a JSON document kept as parsed, so its keys are strings.
               meta = values[:metadata]
@@ -41,7 +37,7 @@ module PastaAtlas
               actor: current_actor(request),
               metadata: request.params[:metadata].to_h,
               total_image_count: request.params[:total_image_count],
-              display_name: request.params[:display_name].strip
+              display_name: request.params[:display_name]
             )
 
             case result

@@ -284,8 +284,8 @@ paths:
                   minimum: 1
                 display_name:
                   description: >-
-                    Leading and trailing whitespace is stripped, and the stripped name must not be empty;
-                    at most 30 grapheme clusters and the same character rule as updateMapName.
+                    Unicode whitespace at the edges is removed, and the rest must not be empty; at most 30
+                    grapheme clusters and the same character rule as updateMapName.
                   type: string
                   minLength: 1
       responses:
@@ -309,7 +309,7 @@ paths:
         "400":
           description: >-
             The body is not valid JSON or does not match the schema (the string "5" or the float 5.0
-            is rejected as total_image_count), or the name is empty after stripping
+            is rejected as total_image_count)
         "401":
           description: Not signed in
         "409":
