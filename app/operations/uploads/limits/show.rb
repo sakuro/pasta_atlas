@@ -3,7 +3,7 @@
 module PastaAtlas
   module Operations
     module Uploads
-      module Policy
+      module Limits
         class Show < PastaAtlas::Operation
           include Deps["settings"]
 

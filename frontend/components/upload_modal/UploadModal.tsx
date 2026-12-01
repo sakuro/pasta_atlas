@@ -8,8 +8,8 @@ import {
   errorKey,
   issuePresignedPosts,
   lookupMap,
-  showUploadPolicy,
-  type UploadPolicy,
+  showUploadLimits,
+  type UploadLimits,
   verifyUploadBatch,
 } from "../../lib/api/client";
 import { countGraphemes, generateMapName, MAX_MAP_NAME_GRAPHEMES } from "../../lib/map-name";
@@ -110,19 +110,19 @@ export const UploadModal = (props: { isGuest: boolean }) => {
   const [showHowTo, setShowHowTo] = createSignal(false);
   let inputRef!: HTMLInputElement;
 
-  const [policy, setPolicy] = createSignal<UploadPolicy>();
+  const [limits, setLimits] = createSignal<UploadLimits>();
   // Fetched while the user reads the instructions; onFilesSelected awaits it.
-  let policyRequest: Promise<UploadPolicy | undefined> = Promise.resolve(undefined);
+  let limitsRequest: Promise<UploadLimits | undefined> = Promise.resolve(undefined);
 
   const openModal = () => {
     setState({ type: "instructions" });
-    setPolicy(undefined);
-    const request = showUploadPolicy().then(({ data }) => {
+    setLimits(undefined);
+    const request = showUploadLimits().then(({ data }) => {
       // A response from an earlier opening must not replace the current one.
-      if (data && request === policyRequest) setPolicy(data);
+      if (data && request === limitsRequest) setLimits(data);
       return data;
     });
-    policyRequest = request;
+    limitsRequest = request;
   };
 
   const openPicker = () => {
@@ -150,14 +150,14 @@ export const UploadModal = (props: { isGuest: boolean }) => {
       setState({ type: "error", error: { msgId: "upload-error-no-images" } });
       return;
     }
-    const uploadPolicy = await policyRequest;
-    if (!uploadPolicy) {
-      setState({ type: "error", error: { msgId: "upload-error-policy" } });
+    const uploadLimits = await limitsRequest;
+    if (!uploadLimits) {
+      setState({ type: "error", error: { msgId: "upload-error-limits" } });
       return;
     }
     const violation = findImageLimitViolation(
       imageFiles.map((f) => ({ path: relPath(f), size: f.size })),
-      uploadPolicy
+      uploadLimits
     );
     if (violation) {
       setState({ type: "error", error: violation });
@@ -449,7 +449,7 @@ export const UploadModal = (props: { isGuest: boolean }) => {
                         <span data-l10n-id="upload-instructions-generations" />
                       </span>
                     </p>
-                    <Show when={policy()} keyed>
+                    <Show when={limits()} keyed>
                       {(p) => (
                         <p>
                           <span class="icon-text">

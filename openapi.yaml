@@ -266,7 +266,7 @@ paths:
                 total_image_count:
                   description: >-
                     A JSON integer; a number with a fraction part, such as 5.0, is rejected too.
-                    At most max_image_count of showUploadPolicy.
+                    At most max_image_count of showUploadLimits.
                   type: integer
                   minimum: 1
                 display_name:
@@ -311,9 +311,9 @@ paths:
           description: >-
             mapshot.json could not be written to S3; the generation and the upload are rolled back, but a
             new map is kept and an existing map keeps the new name
-  /api/v1/uploads/policy:
+  /api/v1/uploads/limits:
     get:
-      operationId: showUploadPolicy
+      operationId: showUploadLimits
       summary: The limits a map upload must satisfy in this environment
       responses:
         "200":
@@ -321,7 +321,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/UploadPolicy"
+                $ref: "#/components/schemas/UploadLimits"
   /api/v1/uploads/{ulid}:
     parameters:
       - $ref: "#/components/parameters/UploadUlid"
@@ -374,7 +374,7 @@ paths:
       operationId: issuePresignedPosts
       summary: Issues presigned S3 POSTs for tile images of a pending upload (own upload only)
       description: >-
-        Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadPolicy.
+        Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadLimits.
         Asking again for a file already issued is a retry and does not count toward total_image_count.
       requestBody:
         required: true
@@ -988,7 +988,7 @@ components:
           type: string
         avatar_url:
           type: [string, "null"]
-    UploadPolicy:
+    UploadLimits:
       type: object
       additionalProperties: false
       required: [max_image_bytes, max_image_count]

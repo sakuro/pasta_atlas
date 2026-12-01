@@ -65,7 +65,7 @@ export type UserInfo = {
   avatar_url: string | null;
 };
 
-export type UploadPolicy = {
+export type UploadLimits = {
   /**
    * The largest tile image in bytes; presigned POSTs enforce it
    */
@@ -336,7 +336,7 @@ export type CreateUploadData = {
       tick: number;
     };
     /**
-     * A JSON integer; a number with a fraction part, such as 5.0, is rejected too. At most max_image_count of showUploadPolicy.
+     * A JSON integer; a number with a fraction part, such as 5.0, is rejected too. At most max_image_count of showUploadLimits.
      */
     total_image_count: number;
     /**
@@ -387,21 +387,21 @@ export type CreateUploadResponses = {
 
 export type CreateUploadResponse = CreateUploadResponses[keyof CreateUploadResponses];
 
-export type ShowUploadPolicyData = {
+export type ShowUploadLimitsData = {
   body?: never;
   path?: never;
   query?: never;
-  url: "/api/v1/uploads/policy";
+  url: "/api/v1/uploads/limits";
 };
 
-export type ShowUploadPolicyResponses = {
+export type ShowUploadLimitsResponses = {
   /**
    * The limits
    */
-  200: UploadPolicy;
+  200: UploadLimits;
 };
 
-export type ShowUploadPolicyResponse = ShowUploadPolicyResponses[keyof ShowUploadPolicyResponses];
+export type ShowUploadLimitsResponse = ShowUploadLimitsResponses[keyof ShowUploadLimitsResponses];
 
 export type CompleteUploadData = {
   body: {
