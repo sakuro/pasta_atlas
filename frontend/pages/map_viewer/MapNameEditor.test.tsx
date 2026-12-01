@@ -60,4 +60,21 @@ describe("MapNameEditor", () => {
     await vi.waitFor(() => expect(container.querySelector("input")).toBeNull());
     expect(container.textContent).toContain("Nauvis");
   });
+
+  it("disables saving a name with disallowed characters", async () => {
+    const container = mount(true);
+    container.querySelector<HTMLButtonElement>('[data-l10n-id="map-name-edit-button"]')?.click();
+    await vi.waitFor(() => expect(container.querySelector("input")).not.toBeNull());
+    const input = container.querySelector("input")!;
+
+    input.value = "bad\tname";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+
+    await vi.waitFor(() =>
+      expect(container.querySelector<HTMLButtonElement>('[data-l10n-id="map-name-save-button"]')?.disabled).toBe(true)
+    );
+    expect(container.querySelector(".help.is-danger")?.getAttribute("data-l10n-id")).toBe(
+      "error-map-name-invalid-chars"
+    );
+  });
 });

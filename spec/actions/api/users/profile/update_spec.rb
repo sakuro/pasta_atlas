@@ -127,5 +127,30 @@ RSpec.describe PastaAtlas::Actions::API::Users::Profile::Update do
         expect(response).to conform_to_openapi("PATCH /api/v1/users/{user_name}/profile")
       end
     end
+
+    context "when display_name is empty" do
+      let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube", :display_name => ""} }
+
+      it "clears the display name" do
+        response = action.call(env)
+
+        expect(response.status).to eq(200)
+        expect(update_profile).to have_received(:call).with(user:, display_name: "", avatar_s3_key: "")
+      end
+    end
+
+    [["Nauvis"], 123].each do |display_name|
+      context "when display_name is #{display_name.inspect}" do
+        let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube", :display_name => display_name} }
+
+        it "returns 400 without updating the profile" do
+          response = action.call(env)
+
+          expect(response.status).to eq(400)
+          expect(response).to conform_to_openapi("PATCH /api/v1/users/{user_name}/profile")
+          expect(update_profile).not_to have_received(:call)
+        end
+      end
+    end
   end
 end

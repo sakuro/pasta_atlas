@@ -35,6 +35,26 @@ RSpec.describe PastaAtlas::Operations::User::Profile::Update do
       end
     end
 
+    context "when display_name has whitespace at its edges" do
+      before { allow(user_profile_repo).to receive(:update_profile) }
+
+      it "stores it without the whitespace" do
+        operation.call(user:, display_name: "　Wube ", avatar_s3_key: "")
+
+        expect(user_profile_repo).to have_received(:update_profile).with(1, display_name: "Wube")
+      end
+    end
+
+    context "when display_name is only whitespace" do
+      before { allow(user_profile_repo).to receive(:update_profile) }
+
+      it "clears display_name" do
+        operation.call(user:, display_name: " 　", avatar_s3_key: "")
+
+        expect(user_profile_repo).to have_received(:update_profile).with(1, display_name: nil)
+      end
+    end
+
     context "when display_name exceeds 30 grapheme clusters" do
       it "returns Failure([:invalid, message])" do
         result = operation.call(user:, display_name: "あ" * 31, avatar_s3_key: "")

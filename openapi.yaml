@@ -166,8 +166,8 @@ paths:
               properties:
                 display_name:
                   description: >-
-                    Leading and trailing whitespace is stripped; must not be empty; at most 30 grapheme
-                    clusters; the same character rule as the profile display name.
+                    Unicode whitespace at the edges is removed; must not be empty then; at most 30
+                    grapheme clusters; the same character rule as the profile display name.
                   type: string
       responses:
         "200":
@@ -182,7 +182,7 @@ paths:
                   display_name:
                     type: string
         "400":
-          description: The body is not valid JSON
+          description: The body is not valid JSON, or display_name is missing or not a string
         "401":
           description: Not signed in
         "403":
@@ -284,8 +284,8 @@ paths:
                   minimum: 1
                 display_name:
                   description: >-
-                    Leading and trailing whitespace is stripped, and the stripped name must not be empty;
-                    at most 30 grapheme clusters and the same character rule as updateMapName.
+                    Unicode whitespace at the edges is removed, and the rest must not be empty; at most 30
+                    grapheme clusters and the same character rule as updateMapName.
                   type: string
                   minLength: 1
       responses:
@@ -309,7 +309,7 @@ paths:
         "400":
           description: >-
             The body is not valid JSON or does not match the schema (the string "5" or the float 5.0
-            is rejected as total_image_count), or the name is empty after stripping
+            is rejected as total_image_count)
         "401":
           description: Not signed in
         "409":
@@ -773,9 +773,9 @@ paths:
               properties:
                 display_name:
                   description: >-
-                    At most 30 grapheme clusters; no control characters, no whitespace other than a plain
-                    space and no format characters other than ZWJ and variation selectors (the same rule as
-                    map names). Empty clears it.
+                    Unicode whitespace at the edges is removed; at most 30 grapheme clusters; no control
+                    characters, line or paragraph separators, and no format characters other than ZWNJ, ZWJ
+                    and variation selectors (the same rule as map names). Empty clears it.
                   type: string
                 avatar_s3_key:
                   description: >-
@@ -799,7 +799,7 @@ paths:
                   avatar_url:
                     type: [string, "null"]
         "400":
-          description: The body is not valid JSON (the fields are not validated otherwise)
+          description: The body is not valid JSON, or display_name is missing or not a string
         "401":
           description: Not signed in
         "403":
@@ -883,8 +883,9 @@ paths:
               properties:
                 name:
                   description: >-
-                    Lowercased, then at most 15 characters of ASCII letters, digits, - and _, starting and
-                    ending with a letter or digit; guest, compilatron, api and admin are reserved
+                    ASCII whitespace at the edges is removed and the rest lowercased, then at most 15
+                    characters of ASCII letters, digits, - and _, starting and ending with a letter or digit;
+                    guest, compilatron, api and admin are reserved
                   type: string
                 timezone:
                   description: IANA identifier; empty, null, absent or unknown is stored as UTC
@@ -926,7 +927,7 @@ paths:
                     type: string
                     enum:
                       - error-terms-required
-                      - error-username-empty
+                      - error-username-blank
                       - error-username-too-long
                       - error-username-invalid-chars
                       - error-username-reserved

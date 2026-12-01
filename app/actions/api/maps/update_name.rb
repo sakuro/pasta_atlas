@@ -7,10 +7,16 @@ module PastaAtlas
         class UpdateName < PastaAtlas::Action
           include Deps[update_map_name: "operations.maps.update_name"]
 
+          params do
+            required(:ulid).filled(:string)
+            required(:display_name).value(:string)
+          end
+
           def handle(request, response)
+            halt :bad_request unless request.params.valid?
             result = update_map_name.call(
               ulid: request.params[:ulid],
-              display_name: request.params[:display_name].to_s.strip,
+              display_name: request.params[:display_name],
               actor: current_actor(request)
             )
             case result

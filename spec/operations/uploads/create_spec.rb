@@ -35,6 +35,19 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
 
         expect(result.value![:upload].metadata_bytes).to eq(metadata.to_json.bytesize)
       end
+
+      it "stores the map name without the whitespace at its edges" do
+        operation.call(actor:, metadata:, total_image_count: 5, display_name: "　My Map ")
+
+        expect(map_repo.find_by_user_and_mapshot_id(user_id: user.id, mapshot_map_id: "ae8ec3ab").display_name).to eq("My Map")
+      end
+
+      it "rejects a name of whitespace only before creating a map" do
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: " 　")
+
+        expect(result.failure).to eq([:invalid, "error-map-name-blank"])
+        expect(map_repo.find_by_user_and_mapshot_id(user_id: user.id, mapshot_map_id: "ae8ec3ab")).to be_nil
+      end
     end
 
     context "with a configured image count limit" do

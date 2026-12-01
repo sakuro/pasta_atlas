@@ -1,11 +1,5 @@
 import { adjectives, animals, colors, uniqueNamesGenerator } from "unique-names-generator";
-
-// The server enforces the same limit (MAP_NAME_MAX_GRAPHEME_CLUSTERS).
-export const MAX_MAP_NAME_GRAPHEMES = 30;
-
-const segmenter = new Intl.Segmenter();
-
-export const countGraphemes = (s: string): number => [...segmenter.segment(s)].length;
+import { MAP_NAME_RULE, validate } from "./text-rules";
 
 const generateCandidate = (): string => {
   const raw = uniqueNamesGenerator({ dictionaries: [adjectives, colors, animals], separator: " ", style: "lowerCase" });
@@ -16,6 +10,6 @@ const generateCandidate = (): string => {
 export const generateMapName = (): string => {
   for (;;) {
     const name = generateCandidate();
-    if (countGraphemes(name) <= MAX_MAP_NAME_GRAPHEMES) return name;
+    if (validate(MAP_NAME_RULE, name).error === null) return name;
   }
 };

@@ -79,18 +79,16 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
         expect(create_upload).not_to have_received(:call)
       end
 
-      it "passes the display name to the operation without leading and trailing whitespace" do
+      it "passes the display name to the operation as it is" do
         action.call(session.merge(action_params.merge(display_name: "  My Map  ")))
 
-        expect(create_upload).to have_received(:call).with(hash_including(display_name: "My Map"))
+        expect(create_upload).to have_received(:call).with(hash_including(display_name: "  My Map  "))
       end
 
-      it "returns 400 when the display name is only whitespace" do
-        response = action.call(session.merge(action_params.merge(display_name: "   ")))
+      it "leaves a display name of whitespace only to the operation" do
+        action.call(session.merge(action_params.merge(display_name: "   ")))
 
-        expect(response.status).to eq(400)
-        expect(response).to conform_to_openapi("POST /api/v1/uploads")
-        expect(create_upload).not_to have_received(:call)
+        expect(create_upload).to have_received(:call).with(hash_including(display_name: "   "))
       end
 
       it "returns 400 when total_image_count is a string" do

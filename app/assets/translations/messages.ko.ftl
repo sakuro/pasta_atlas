@@ -50,7 +50,7 @@ registration-terms-agree = 위 내용에 동의합니다.
 registration-submit = 계정 만들기
 
 ## Registration errors
-error-username-empty = 사용자 이름을 입력해 주세요.
+error-username-blank = 사용자 이름을 입력해 주세요.
 error-username-too-long = 사용자 이름은 15자 이하여야 합니다.
 error-username-invalid-chars = 사용자 이름에는 영문자, 숫자, 하이픈, 밑줄만 사용할 수 있으며, 첫 글자와 마지막 글자는 영문자 또는 숫자여야 합니다.
 error-username-reserved = 해당 사용자 이름은 사용할 수 없습니다.

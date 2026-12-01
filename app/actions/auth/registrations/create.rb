@@ -8,7 +8,7 @@ module PastaAtlas
           include Deps[create_registration: "operations.registrations.create"]
 
           params do
-            # Not filled: an empty name is left to the operation, which answers error-username-empty.
+            # Not filled: an empty name is left to the operation, which answers error-username-blank.
             required(:name).value(:string)
             optional(:timezone).maybe(:string)
             required(:terms).value(PastaAtlas::Types::Strict::Bool)

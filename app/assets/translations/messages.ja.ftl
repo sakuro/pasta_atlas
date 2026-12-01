@@ -50,7 +50,7 @@ registration-terms-agree = 上記に同意します。
 registration-submit = アカウントを作成する
 
 ## Registration errors
-error-username-empty = ユーザー名を入力してください。
+error-username-blank = ユーザー名を入力してください。
 error-username-too-long = ユーザー名は15文字以内にしてください。
 error-username-invalid-chars = ユーザー名には英数字・ハイフン・アンダースコアのみ使用でき、先頭と末尾は英数字にしてください。
 error-username-reserved = そのユーザー名は使用できません。

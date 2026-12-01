@@ -50,7 +50,7 @@ registration-terms-agree = 我同意以上內容。
 registration-submit = 建立帳號
 
 ## Registration errors
-error-username-empty = 請輸入使用者名稱。
+error-username-blank = 請輸入使用者名稱。
 error-username-too-long = 使用者名稱不得超過 15 個字元。
 error-username-invalid-chars = 使用者名稱只能包含英文字母、數字、連字號和底線，且開頭與結尾必須為英文字母或數字。
 error-username-reserved = 此使用者名稱已被保留。

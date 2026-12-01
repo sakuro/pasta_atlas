@@ -4,8 +4,8 @@ import { errorKey, sessionEnded, showProfile, updateProfile } from "../../lib/ap
 import "../../lib/l10n";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
-
-const segmenter = new Intl.Segmenter();
+import { CountedTextField } from "../../components/CountedTextField";
+import { DISPLAY_NAME_RULE, validate } from "../../lib/text-rules";
 
 export type ProfileUpdate = { displayName: string; avatarUrl: string | null };
 
@@ -24,7 +24,6 @@ export const UserProfileTab = (props: {
 
   // Editable draft seeded from the fetched profile; re-seeded if the profile is refetched.
   const [displayName, setDisplayName] = createSignal(() => data()?.display_name ?? "");
-  const graphemeCount = () => [...segmenter.segment(displayName())].length;
   const [submitting, setSubmitting] = createSignal(false);
   // The fetched profile is not reloaded after a save, so the saved avatar is kept here to keep
   // the form from falling back to the URL it was loaded with. undefined means not saved yet.
@@ -96,31 +95,23 @@ export const UserProfileTab = (props: {
                   </span>
                 </label>
                 <div class="pl-4">
-                  <div class="field has-addons mb-0">
-                    <div class="control is-expanded">
-                      <input
-                        class="input"
-                        type="text"
-                        id="display_name"
-                        name="display_name"
-                        value={displayName()}
-                        onInput={(e) => setDisplayName(e.currentTarget.value)}
-                      />
-                    </div>
-                    <div class="control">
-                      <span
-                        class={["button is-static", graphemeCount() > 30 ? "has-text-danger" : "has-text-grey-light"]}
-                      >
-                        {graphemeCount()} / 30
-                      </span>
-                    </div>
-                  </div>
-                  <p class="help" data-l10n-id="edit-display-name-help" />
+                  <CountedTextField
+                    rule={DISPLAY_NAME_RULE}
+                    value={displayName()}
+                    onInput={(value) => setDisplayName(value)}
+                    id="display_name"
+                    name="display_name"
+                    help="edit-display-name-help"
+                  />
                 </div>
               </div>
               <div class="field">
                 <div class="control">
-                  <button class="button is-primary" type="submit" disabled={submitting()}>
+                  <button
+                    class="button is-primary"
+                    type="submit"
+                    disabled={submitting() || validate(DISPLAY_NAME_RULE, displayName()).error !== null}
+                  >
                     <span class="icon">
                       <i class="fa-solid fa-floppy-disk" />
                     </span>
