@@ -29,9 +29,9 @@ module PastaAtlas
             header = s3_client.get_object(
               bucket: settings.s3_bucket,
               key: upload.s3_key,
-              range: "bytes=0-#{AvatarPolicy::SIGNATURE_LENGTH - 1}"
+              range: "bytes=0-#{AvatarConstraints::SIGNATURE_LENGTH - 1}"
             ).body.read
-            AvatarPolicy.signature?(upload.content_type, header) ? Success() : Failure(:unprocessable_entity)
+            AvatarConstraints.signature?(upload.content_type, header) ? Success() : Failure(:unprocessable_entity)
           rescue Aws::S3::Errors::NotFound, Aws::S3::Errors::NoSuchKey
             Failure(:unprocessable_entity)
           rescue Aws::S3::Errors::ServiceError
@@ -39,7 +39,7 @@ module PastaAtlas
           end
 
           private def acceptable?(head, upload)
-            head.content_length.between?(1, AvatarPolicy::MAX_SIZE_BYTES) && head.content_type == upload.content_type
+            head.content_length.between?(1, AvatarConstraints::MAX_SIZE_BYTES) && head.content_type == upload.content_type
           end
 
           private def consume(upload, now)
