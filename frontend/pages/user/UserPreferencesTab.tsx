@@ -1,29 +1,10 @@
-import { createMemo, createSignal, Errored, For, Loading, onSettled, Show } from "solid-js";
+import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
 import { l10n, SUPPORTED_LOCALES } from "../../lib/l10n";
 import { applyPreferences, lang } from "../../lib/display-settings";
 import { sessionEnded, showPreferences, updatePreferences } from "../../lib/api/client";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
-
-const browserTimezone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-const currentTimeInTz = (tz: string | null): string =>
-  new Intl.DateTimeFormat("en", {
-    timeZone: tz ?? browserTimezone(),
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date());
-
-const groupTimezones = (identifiers: string[]): { region: string; timezones: string[] }[] => {
-  const groups = new Map<string, string[]>();
-  for (const tz of identifiers) {
-    const region = tz.includes("/") ? tz.split("/")[0] : "Other";
-    if (!groups.has(region)) groups.set(region, []);
-    groups.get(region)!.push(tz);
-  }
-  return Array.from(groups, ([region, timezones]) => ({ region, timezones }));
-};
+import { TimezoneSelect } from "./TimezoneSelect";
 
 const localeDisplayName = (locale: string): string => {
   try {
@@ -53,32 +34,6 @@ export const UserPreferencesTab = (props: {
   const [selectedTz, setSelectedTz] = createSignal<string | null>(() => data()?.timezone ?? null);
   const [relativeTimestamps, setRelativeTimestamps] = createSignal(() => data()?.relative_timestamps ?? false);
   const [submitting, setSubmitting] = createSignal(false);
-
-  // Bumped at each minute boundary so the clock next to the timezone select stays current.
-  const [minuteTick, setMinuteTick] = createSignal(0);
-  const tzTime = () => {
-    minuteTick();
-    return currentTimeInTz(selectedTz());
-  };
-  const updateTzTime = () => setMinuteTick((n) => n + 1);
-
-  onSettled(() => {
-    const now = new Date();
-    const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds();
-    let intervalId: ReturnType<typeof setInterval> | undefined;
-    const timeoutId = setTimeout(() => {
-      updateTzTime();
-      intervalId = setInterval(updateTzTime, 60000);
-    }, msUntilNextMinute);
-    return () => {
-      clearTimeout(timeoutId);
-      clearInterval(intervalId);
-    };
-  });
-
-  const onTzChange = (tz: string) => {
-    setSelectedTz(tz === "" ? null : tz);
-  };
 
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -122,40 +77,13 @@ export const UserPreferencesTab = (props: {
                 <div class="pl-4">
                   <div class="field">
                     <label class="label is-small" for="timezone-select" data-l10n-id="edit-timezone-label" />
-                    <div class="field has-addons mb-0">
-                      <div class="control">
-                        <div class="select">
-                          <select
-                            id="timezone-select"
-                            name="timezone"
-                            value={selectedTz() ?? ""}
-                            onChange={(e) => onTzChange(e.currentTarget.value)}
-                          >
-                            <option
-                              value=""
-                              selected={selectedTz() === null}
-                              data-l10n-id="edit-timezone-use-browser"
-                            />
-                            <For each={groupTimezones(pref.timezone_identifiers)}>
-                              {(group) => (
-                                <optgroup label={group.region}>
-                                  <For each={group.timezones}>
-                                    {(tz) => (
-                                      <option value={tz} selected={tz === selectedTz()}>
-                                        {tz}
-                                      </option>
-                                    )}
-                                  </For>
-                                </optgroup>
-                              )}
-                            </For>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="control">
-                        <span class="button is-static">{tzTime()}</span>
-                      </div>
-                    </div>
+                    <TimezoneSelect
+                      id="timezone-select"
+                      name="timezone"
+                      identifiers={pref.timezone_identifiers}
+                      value={selectedTz()}
+                      onChange={(tz) => setSelectedTz(tz)}
+                    />
                   </div>
                   <div class="field">
                     <div class="control">
