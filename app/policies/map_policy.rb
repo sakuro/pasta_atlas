@@ -16,7 +16,7 @@ module PastaAtlas
         end
       end
 
-      private def owner? = resource.user_id == actor.user.id
+      private def owner? = actor.signed_in_as?(resource.user_id)
     end
   end
 end

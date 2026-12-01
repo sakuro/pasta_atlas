@@ -12,7 +12,7 @@ module PastaAtlas
 
       private def permitted?(rule)
         case rule
-        in :manage then resource.id == actor.user.id
+        in :manage then actor.signed_in_as?(resource.id)
         end
       end
     end
