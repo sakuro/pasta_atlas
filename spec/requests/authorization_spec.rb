@@ -8,7 +8,8 @@ require "hanami/slice/router"
 # table fails the suite: adding an endpoint means stating who may use it.
 RSpec.describe "Authorization of every route", :db, type: :request do
   # Columns: anonymous, another signed-in user, the owner of the resource, and a resource that
-  # does not exist (requested by the owner). A row with `everyone:` does not depend on the actor.
+  # does not exist (requested by the owner). A row with `everyone:` does not depend on the actor;
+  # `signed_in:` stands for both signed-in actors where no resource of someone else is involved.
   routes = {
     "GET /" => {everyone: 200},
     "GET /up" => {everyone: 200},
@@ -31,10 +32,10 @@ RSpec.describe "Authorization of every route", :db, type: :request do
     "GET /api/v1/maps/lookup" => {anonymous: 401, other: 404, owner: 200},
     "GET /api/v1/pages/:slug" => {everyone: 200},
 
+    # Starting an upload creates a map of the requester's own, whoever is signed in.
     "POST /api/v1/uploads" => {
       anonymous: 401,
-      other: 201,
-      owner: 201,
+      signed_in: 201,
       body: {metadata: {map_id: "abcd1234", unique_id: "abcd5678", tick: 1}, total_image_count: 1, display_name: "New"}
     },
     "GET /api/v1/uploads/limits" => {everyone: 200},
@@ -167,7 +168,7 @@ RSpec.describe "Authorization of every route", :db, type: :request do
 
   routes.each do |route, expectation|
     describe route do
-      actors.map {|actor| [actor, expectation.fetch(actor) { expectation[:everyone] }] }.each do |actor, status|
+      actors.map {|actor| [actor, expectation[actor] || (expectation[:signed_in] unless actor == :anonymous) || expectation[:everyone]] }.each do |actor, status|
         next unless status
 
         it "answers #{status} to #{actor}" do
