@@ -1,5 +1,6 @@
 import { affects, createMemo, createSignal, Errored, For, isPending, Loading, refresh, Show } from "solid-js";
 import { errorKey, listCredentials, type Provider, sessionEnded, unlinkCredential } from "../../lib/api/client";
+import { submitWithFreshToken } from "../../lib/omniauth";
 import "../../lib/l10n";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
@@ -55,7 +56,11 @@ export const UserCredentialsTab = (props: {
                             <Show
                               when={creds.connected_providers.includes(provider)}
                               fallback={
-                                <form action={`/auth/${provider}`} method="post">
+                                <form
+                                  action={`/auth/${provider}`}
+                                  method="post"
+                                  onSubmit={(e) => void submitWithFreshToken(e)}
+                                >
                                   <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
                                   <button class="button" type="submit">
                                     <span class="icon">

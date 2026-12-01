@@ -1,6 +1,7 @@
 import { Show, createSignal, onFlush, onSettled } from "solid-js";
 import { Avatar } from "./Avatar";
 import "../lib/l10n";
+import { submitWithFreshToken } from "../lib/omniauth";
 
 type Props = {
   userName: string;
@@ -99,7 +100,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
       <span data-l10n-id="nav-log-in" />
     </a>
     <div class="navbar-dropdown is-right">
-      <form action="/auth/discord" method="post">
+      <form action="/auth/discord" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
         <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
         <button class="navbar-item" type="submit">
           <span class="icon">
@@ -109,7 +110,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
         </button>
       </form>
       <hr class="navbar-divider" />
-      <form action="/auth/github" method="post">
+      <form action="/auth/github" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
         <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
         <button class="navbar-item" type="submit">
           <span class="icon">
@@ -119,7 +120,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
         </button>
       </form>
       <hr class="navbar-divider" />
-      <form action="/auth/steam" method="post">
+      <form action="/auth/steam" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
         <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
         <button class="navbar-item" type="submit">
           <span class="icon">
