@@ -79,7 +79,7 @@ Parameter validation and error responses are specified by the Uploads operations
 
 ### POST /api/v1/uploads
 
-A `total_image_count` above `MAX_UPLOAD_IMAGE_COUNT` (10,000 in the committed `.env.*` files and the Terraform default) is rejected with `422 error-too-many-images` before anything is created.
+An anonymous request is answered `401`. A `total_image_count` above `MAX_UPLOAD_IMAGE_COUNT` (10,000 in the committed `.env.*` files and the Terraform default) is rejected with `422 error-too-many-images` before anything is created.
 
 1. Find or create `Map` by `(user_id, mapshot_map_id)` using `INSERT ... ON CONFLICT DO NOTHING`. If the map already exists, its display name is replaced with the submitted `name`
    - A plain transaction is insufficient under `READ COMMITTED`: two concurrent requests can both find "not found" before either inserts
@@ -96,13 +96,13 @@ Steps 2–4 run inside a single transaction. Step 1 runs before it; if the trans
 
 ### POST /api/v1/uploads/:ulid/presigned_posts
 
-1. Reject the request unless the upload is `pending` and its Map belongs to the current user
+1. Answer `404` unless the upload's Map belongs to the current user, as for a missing upload, then reject the request with `422` unless the upload is `pending`
 2. Reject the request if its new S3 keys would take the number of keys of the upload above `total_image_count`; otherwise record each key in `upload_verification_keys` (the set of keys expected for this upload)
 3. Generate a presigned POST per filename (expiry: `PRESIGNED_URL_EXPIRY` seconds, 1 hour in the committed `.env.*` files and the Terraform default) with conditions `Content-Type: image/jpeg` and `content-length-range` 1..`MAX_UPLOAD_IMAGE_BYTES`
 
 ### POST /api/v1/uploads/:ulid/verify_batch
 
-1. Reject the request unless the upload is `pending`
+1. Answer `404` unless the upload's Map belongs to the current user, then reject the request unless the upload is `pending`
 2. Issue a `HeadObject` for each key (concurrency 20)
 3. If any object is missing: enqueue the generation's S3 prefix on the cleanup queue and delete the Generation. If the enqueue fails, the Generation is kept
 4. Otherwise mark the keys verified and record each object size on its `upload_verification_keys` row. A filename that `presigned_posts` did not issue has no row and is not recorded
@@ -115,11 +115,12 @@ Returns `max_image_bytes` and `max_image_count`, the current values of `MAX_UPLO
 
 ### PATCH /api/v1/uploads/:ulid
 
-1. If the upload is already `complete`, return it and stop: no event is appended and `storage_bytes` is not recomputed
-2. If the upload is not `pending` (a `failed` one), fail with `422`
-3. The number of verified keys must equal `total_image_count`
-4. Append an `upload_events` row (`complete`)
-5. Set the generation's `storage_bytes` to `metadata_bytes` plus the sizes of the verified keys, so a key verified more than once counts once, and mark the verification as passed
+1. Answer `404` unless the upload's Map belongs to the current user
+2. If the upload is already `complete`, return it and stop: no event is appended and `storage_bytes` is not recomputed
+3. If the upload is not `pending` (a `failed` one), fail with `422`
+4. The number of verified keys must equal `total_image_count`
+5. Append an `upload_events` row (`complete`)
+6. Set the generation's `storage_bytes` to `metadata_bytes` plus the sizes of the verified keys, so a key verified more than once counts once, and mark the verification as passed
 
 ## Operation Sequence
 
@@ -137,7 +138,7 @@ sequenceDiagram
     Note over Client,S3: Step 1 — POST /api/v1/uploads
 
     Client->>Action: POST /api/v1/uploads
-    Action->>UC: call(user_id, metadata, total_image_count, name)
+    Action->>UC: call(actor, metadata, total_image_count, name)
     UC->>DB: find or create map (ON CONFLICT DO NOTHING)
 
     alt complete upload exists
@@ -159,7 +160,7 @@ sequenceDiagram
     loop each batch of up to 200 files
         Note over Client,S3: Step 2a — POST /presigned_posts
         Client->>Action: POST /presigned_posts {filenames}
-        Action->>IPP: call(upload_ulid, filenames, user_id)
+        Action->>IPP: call(upload_ulid, filenames, actor)
         IPP->>DB: record expected keys
         IPP-->>Client: { filename: { url, fields } }
 
@@ -169,7 +170,7 @@ sequenceDiagram
 
         Note over Client,S3: Step 2c — POST /verify_batch
         Client->>Action: POST /verify_batch {filenames}
-        Action->>VB: call(upload, filenames)
+        Action->>VB: call(ulid, filenames, actor)
         VB-->>Client: 422 if the upload is not pending
         VB->>S3: HeadObject per key
         alt any key missing

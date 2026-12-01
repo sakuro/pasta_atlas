@@ -7,6 +7,9 @@ module PastaAtlas
       RULES = %i[rename delete].freeze
       public_constant :RULES
 
+      # Uploading creates a map of the actor's own or adds a generation to one.
+      def self.authorize_upload(actor) = require_signed_in(actor)
+
       # Every map is public.
       private def view? = true
 

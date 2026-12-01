@@ -2,26 +2,20 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::PresignedPosts::Create, :db do
   let(:issue_presigned_posts) { instance_double(PastaAtlas::Operations::Uploads::IssuePresignedPosts) }
-  let(:guest) { double("User", id: 99) }
-  let(:action) { PastaAtlas::Actions::API::Uploads::PresignedPosts::Create.new(issue_presigned_posts:, guest:) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Uploads::PresignedPosts::Create.new(issue_presigned_posts:, actor_resolver:) }
 
   let(:filenames) { ["s1zoom_4/tile_0_0.jpg", "s1zoom_4/tile_0_1.jpg"] }
   let(:session) { {"rack.session" => {"user_id" => 1}} }
   let(:action_params) { {ulid: "01UPLOAD", filenames:} }
 
-  context "when no session" do
-    # The guest cannot create uploads, so the ownership check of the operation rejects it.
-    before do
-      allow(issue_presigned_posts).to receive(:call).and_return(Failure(:forbidden))
-    end
+  it "passes the actor to the operation" do
+    allow(issue_presigned_posts).to receive(:call).and_return(Failure(:not_found))
 
-    it "leaves the guest to the ownership check of the operation" do
-      response = action.call({"rack.session" => {}}.merge(action_params))
+    action.call(session.merge(action_params))
 
-      expect(response.status).to eq(403)
-      expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/presigned_posts")
-      expect(issue_presigned_posts).to have_received(:call).with(upload_ulid: "01UPLOAD", filenames:, user_id: 99)
-    end
+    expect(issue_presigned_posts).to have_received(:call).with(upload_ulid: "01UPLOAD", filenames:, actor:)
   end
 
   context "when authenticated" do
@@ -63,7 +57,7 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::PresignedPosts::Create, :db do
       end
     end
 
-    context "when the upload is not found" do
+    context "when the upload does not exist or is not the own upload" do
       before { allow(issue_presigned_posts).to receive(:call).and_return(Failure(:not_found)) }
 
       it "returns 404" do
@@ -81,17 +75,6 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::PresignedPosts::Create, :db do
         response = action.call(session.merge(action_params))
 
         expect(response.status).to eq(422)
-        expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/presigned_posts")
-      end
-    end
-
-    context "when the upload belongs to another user" do
-      before { allow(issue_presigned_posts).to receive(:call).and_return(Failure(:forbidden)) }
-
-      it "returns 403" do
-        response = action.call(session.merge(action_params))
-
-        expect(response.status).to eq(403)
         expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/presigned_posts")
       end
     end

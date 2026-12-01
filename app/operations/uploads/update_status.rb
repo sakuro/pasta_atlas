@@ -12,9 +12,9 @@ module PastaAtlas
           "repos.upload_verification_key_repo"
         ]
 
-        def call(upload_ulid:, user_id:)
+        def call(upload_ulid:, actor:)
           upload = step find_upload(upload_ulid)
-          step validate_ownership(upload, user_id)
+          step authorize(upload, actor)
           return upload if upload.complete?
 
           step validate_pending(upload)
@@ -26,10 +26,10 @@ module PastaAtlas
 
         private def validate_pending(upload) = upload.pending? ? Success() : Failure(:unprocessable_entity)
 
-        private def validate_ownership(upload, user_id)
+        private def authorize(upload, actor)
           generation = generation_repo.find_by_id!(upload.generation_id)
           map = map_repo.find_by_id!(generation.map_id)
-          map.user_id == user_id ? Success() : Failure(:forbidden)
+          Policies::UploadPolicy.new(actor, upload:, map:).authorize(:update)
         end
 
         private def validate_completeness(upload)

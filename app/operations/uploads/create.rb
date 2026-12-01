@@ -19,20 +19,19 @@ module PastaAtlas
         MAP_NAME_MAX_GRAPHEME_CLUSTERS = 30
         private_constant :MAP_NAME_MAX_GRAPHEME_CLUSTERS
 
-        def call(user_id:, metadata:, total_image_count:, display_name:)
+        def call(actor:, metadata:, total_image_count:, display_name:)
           mapshot_map_id = metadata["map_id"]
           mapshot_unique_id = metadata["unique_id"]
           tick = metadata["tick"]
+          user_id = step Policies::MapPolicy.authorize_upload(actor)
           user = user_repo.find_by_id!(user_id)
-
           step validate_total_image_count(total_image_count)
           step validate_display_name(display_name)
 
           map = step find_or_create_map.call(
-            user_id:,
+            user_id: user.id,
             mapshot_map_id:,
-            display_name:,
-            update_display_name_on_conflict: user.can_rename_map?
+            display_name:
           )
 
           step within_transaction(

@@ -185,6 +185,10 @@ export type LookupMapData = {
 
 export type LookupMapErrors = {
   /**
+   * Not signed in
+   */
+  401: unknown;
+  /**
    * No map for this user and mapshot map id
    */
   404: unknown;
@@ -246,7 +250,11 @@ export type UpdateMapNameErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own map
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own map
    */
   403: unknown;
   /**
@@ -283,7 +291,11 @@ export type RequestMapDeletionData = {
 
 export type RequestMapDeletionErrors = {
   /**
-   * Guest, or not the own map
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own map
    */
   403: unknown;
   /**
@@ -355,9 +367,9 @@ export type CreateUploadErrors = {
    */
   400: unknown;
   /**
-   * Guest
+   * Not signed in
    */
-  403: unknown;
+  401: unknown;
   /**
    * The generation already has a complete upload
    */
@@ -420,11 +432,7 @@ export type CompleteUploadErrors = {
    */
   400: unknown;
   /**
-   * Not the own upload (the guest cannot create uploads, so this includes the guest)
-   */
-  403: unknown;
-  /**
-   * The upload does not exist
+   * The upload does not exist or is not the own upload
    */
   404: unknown;
   /**
@@ -463,11 +471,7 @@ export type IssuePresignedPostsErrors = {
    */
   400: unknown;
   /**
-   * Not the own upload (the guest cannot create uploads, so this includes the guest)
-   */
-  403: unknown;
-  /**
-   * The upload does not exist
+   * The upload does not exist or is not the own upload
    */
   404: unknown;
   /**
@@ -509,11 +513,7 @@ export type VerifyUploadBatchErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own upload
-   */
-  403: unknown;
-  /**
-   * The upload does not exist
+   * The upload does not exist or is not the own upload
    */
   404: unknown;
   /**

@@ -9,6 +9,7 @@ module PastaAtlas
         include Deps[
           "repos.generation_repo",
           "repos.map_repo",
+          "repos.upload_repo",
           "repos.upload_verification_key_repo",
           "repos.user_repo",
           "settings",
@@ -19,11 +20,13 @@ module PastaAtlas
         CONCURRENCY = 20
         private_constant :CONCURRENCY
 
-        def call(upload:, filenames:)
-          step Failure(:unprocessable_entity) unless upload.pending?
-
+        def call(ulid:, filenames:, actor:)
+          upload = step find_upload(ulid)
           generation = generation_repo.find_by_id!(upload.generation_id)
           map = map_repo.find_by_id!(generation.map_id)
+          step Policies::UploadPolicy.new(actor, upload:, map:).authorize(:update)
+          step Failure(:unprocessable_entity) unless upload.pending?
+
           user = user_repo.find_by_id!(map.user_id)
           prefix = "#{user.name}/maps/#{map.mapshot_map_id}/#{generation.mapshot_unique_id}/"
 
@@ -40,6 +43,11 @@ module PastaAtlas
           # Unlike the storage size of the generation, this counts every object of the batch,
           # including retried and unissued ones.
           {verified_bytes: results.sum {|r| r[:size_bytes] }}
+        end
+
+        private def find_upload(ulid)
+          upload = upload_repo.find_by_ulid(ulid)
+          upload ? Success(upload) : Failure(:not_found)
         end
 
         private def schedule_s3_cleanup(s3_prefix)

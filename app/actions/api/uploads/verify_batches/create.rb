@@ -6,12 +6,7 @@ module PastaAtlas
       module Uploads
         module VerifyBatches
           class Create < PastaAtlas::Action
-            include Deps[
-              "operations.uploads.verify_batch",
-              "repos.generation_repo",
-              "repos.map_repo",
-              "repos.upload_repo"
-            ]
+            include Deps["operations.uploads.verify_batch"]
 
             contract do
               params do
@@ -27,16 +22,12 @@ module PastaAtlas
 
             def handle(request, response)
               halt :bad_request unless request.params.valid?
-              halt :forbidden if current_user_id(request) == guest_user_id
 
-              upload = upload_repo.find_by_ulid(request.params[:ulid])
-              halt :not_found unless upload
-
-              generation = generation_repo.find_by_id!(upload.generation_id)
-              map = map_repo.find_by_id!(generation.map_id)
-              halt :forbidden unless map.user_id == current_user_id(request)
-
-              result = verify_batch.call(upload:, filenames: request.params[:filenames])
+              result = verify_batch.call(
+                ulid: request.params[:ulid],
+                filenames: request.params[:filenames],
+                actor: current_actor(request)
+              )
 
               case result
               in Success({verified_bytes:})

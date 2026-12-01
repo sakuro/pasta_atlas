@@ -10,7 +10,7 @@ module PastaAtlas
     include Dry::Monads[:result]
     extend Dry::Monads[:result]
 
-    def self.require_signed_in(actor) = actor.signed_in? ? Success() : Failure(:unauthorized)
+    def self.require_signed_in(actor) = actor.signed_in? ? Success(actor.user_id) : Failure(:unauthorized)
 
     def initialize(actor, resource)
       @actor = actor

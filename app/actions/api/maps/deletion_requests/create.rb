@@ -11,7 +11,7 @@ module PastaAtlas
             def handle(request, response)
               result = request_deletion.call(
                 ulid: request.params[:ulid],
-                current_user_id: current_user_id(request)
+                actor: current_actor(request)
               )
               case result
               in Success

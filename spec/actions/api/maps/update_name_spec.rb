@@ -2,15 +2,16 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::UpdateName do
   let(:update_map_name) { instance_double(PastaAtlas::Operations::Maps::UpdateName) }
-  let(:guest) { double("User", id: 0) }
-  let(:action) { PastaAtlas::Actions::API::Maps::UpdateName.new(update_map_name:, guest:) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Maps::UpdateName.new(actor_resolver:, update_map_name:) }
 
   let(:env) { {"rack.session" => {"user_id" => 1}, :ulid => "01MAP", :display_name => "  renamed  "} }
 
   context "when the map is renamed" do
     before do
       allow(update_map_name).to receive(:call)
-        .with(ulid: "01MAP", display_name: "renamed", current_user_id: 1)
+        .with(ulid: "01MAP", display_name: "renamed", actor:)
         .and_return(Success(double("Map", display_name: "renamed")))
     end
 
@@ -33,6 +34,17 @@ RSpec.describe PastaAtlas::Actions::API::Maps::UpdateName do
 
       expect(response.status).to eq(422)
       expect(JSON.parse(response.body.join)).to eq("error" => "error-map-name-too-long")
+      expect(response).to conform_to_openapi("PATCH /api/v1/maps/{ulid}/name")
+    end
+  end
+
+  context "when the actor is not signed in" do
+    before { allow(update_map_name).to receive(:call).and_return(Failure(:unauthorized)) }
+
+    it "returns 401" do
+      response = action.call(env)
+
+      expect(response.status).to eq(401)
       expect(response).to conform_to_openapi("PATCH /api/v1/maps/{ulid}/name")
     end
   end

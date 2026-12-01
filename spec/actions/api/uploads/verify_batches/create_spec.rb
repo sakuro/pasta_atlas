@@ -1,17 +1,13 @@
 # frozen_string_literal: true
 
-RSpec.describe PastaAtlas::Actions::API::Uploads::VerifyBatches::Create, :db do
+RSpec.describe PastaAtlas::Actions::API::Uploads::VerifyBatches::Create do
   let(:verify_batch) { instance_double(PastaAtlas::Operations::Uploads::VerifyBatch) }
-  let(:action) { PastaAtlas::Actions::API::Uploads::VerifyBatches::Create.new(verify_batch:) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Uploads::VerifyBatches::Create.new(actor_resolver:, verify_batch:) }
 
-  let(:upload) { Factory[:upload] }
-  let(:user_id) do
-    generation = Hanami.app["repos.generation_repo"].find_by_id!(upload.generation_id)
-    Hanami.app["repos.map_repo"].find_by_id!(generation.map_id).user_id
-  end
-  let(:session) { {"rack.session" => {"user_id" => user_id}} }
   let(:filenames) { ["s0zoom_4/tile_0_0.jpg"] }
-  let(:request_env) { session.merge(ulid: upload.ulid, filenames:) }
+  let(:request_env) { {"rack.session" => {"user_id" => 1}, :ulid => "01UPLOAD", :filenames => filenames} }
 
   before { allow(verify_batch).to receive(:call) }
 
@@ -27,35 +23,22 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::VerifyBatches::Create, :db do
     end
   end
 
-  context "when no session" do
-    it "returns 403 without calling the operation" do
-      response = action.call(request_env.merge("rack.session" => {}))
+  it "passes the upload ulid, the filenames and the actor to the operation" do
+    allow(verify_batch).to receive(:call).and_return(Success({verified_bytes: 0}))
 
-      expect(response.status).to eq(403)
-      expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/verify_batch")
-      expect(verify_batch).not_to have_received(:call)
-    end
+    action.call(request_env)
+
+    expect(verify_batch).to have_received(:call).with(ulid: "01UPLOAD", filenames:, actor:)
   end
 
-  context "when the upload belongs to another user" do
-    let(:other_user) { Factory[:user] }
+  context "when the upload does not exist or is not the own upload" do
+    before { allow(verify_batch).to receive(:call).and_return(Failure(:not_found)) }
 
-    it "returns 403 without calling the operation" do
-      response = action.call(request_env.merge("rack.session" => {"user_id" => other_user.id}))
-
-      expect(response.status).to eq(403)
-      expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/verify_batch")
-      expect(verify_batch).not_to have_received(:call)
-    end
-  end
-
-  context "when the upload does not exist" do
-    it "returns 404 without calling the operation" do
-      response = action.call(request_env.merge(ulid: "01UNKNOWNUPLOAD"))
+    it "returns 404" do
+      response = action.call(request_env)
 
       expect(response.status).to eq(404)
       expect(response).to conform_to_openapi("POST /api/v1/uploads/{ulid}/verify_batch")
-      expect(verify_batch).not_to have_received(:call)
     end
   end
 

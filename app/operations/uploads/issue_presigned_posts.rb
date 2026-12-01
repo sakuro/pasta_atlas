@@ -17,13 +17,13 @@ module PastaAtlas
         REQUIRED_CONTENT_TYPE = "image/jpeg"
         private_constant :REQUIRED_CONTENT_TYPE
 
-        def call(upload_ulid:, filenames:, user_id:)
+        def call(upload_ulid:, filenames:, actor:)
           upload = step find_upload(upload_ulid)
-          step validate_pending(upload)
-
           generation = generation_repo.find_by_id!(upload.generation_id)
           map = map_repo.find_by_id!(generation.map_id)
-          step validate_ownership(map, user_id)
+          step Policies::UploadPolicy.new(actor, upload:, map:).authorize(:update)
+          step validate_pending(upload)
+
           user = user_repo.find_by_id!(map.user_id)
 
           prefix = "#{user.name}/maps/#{map.mapshot_map_id}/#{generation.mapshot_unique_id}/"
@@ -45,8 +45,6 @@ module PastaAtlas
           # which the 200 filenames per request bound.
           recorded + new_keys <= upload.total_image_count ? Success() : Failure(:unprocessable_entity)
         end
-
-        private def validate_ownership(map, user_id) = map.user_id == user_id ? Success() : Failure(:forbidden)
 
         private def find_upload(ulid)
           upload = upload_repo.find_by_ulid(ulid)

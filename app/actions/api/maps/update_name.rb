@@ -11,7 +11,7 @@ module PastaAtlas
             result = update_map_name.call(
               ulid: request.params[:ulid],
               display_name: request.params[:display_name].to_s.strip,
-              current_user_id: current_user_id(request)
+              actor: current_actor(request)
             )
             case result
             in Success(map)

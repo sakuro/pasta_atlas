@@ -127,7 +127,7 @@ export const listMaps = <ThrowOnError extends boolean = false>(
   (options?.client ?? client).get<ListMapsResponses, unknown, ThrowOnError>({ url: "/api/v1/maps", ...options });
 
 /**
- * Finds a map of the current user (guest or logged in) by its mapshot map id
+ * Finds a map of the current user by its mapshot map id, before an upload
  */
 export const lookupMap = <ThrowOnError extends boolean = false>(
   options: Options<LookupMapData, ThrowOnError>

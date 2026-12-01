@@ -34,7 +34,7 @@ module PastaAtlas
               result = issue_presigned_posts.call(
                 upload_ulid: request.params[:ulid],
                 filenames: request.params[:filenames],
-                user_id: current_user_id(request)
+                actor: current_actor(request)
               )
 
               case result
