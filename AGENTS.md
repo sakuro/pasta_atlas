@@ -53,7 +53,7 @@ Actions handle HTTP concerns (params, session, response codes). The JSON API con
 
 ### Key base classes
 
-- `app/action.rb` — base action; provides `json_response`, `current_actor` (the `Actor` of the session), `current_user_id` (falls back to the guest user's id), shared Deps
+- `app/action.rb` — base action; provides `json_response`, `current_actor` (the `Actor` of the session), shared Deps
 - `app/operation.rb` — base operation; includes `Dry::Monads[:result]`
 - `app/db/repo.rb`, `app/db/relation.rb`, `app/db/struct.rb` — ROM wrappers
 
@@ -66,7 +66,7 @@ Actions handle HTTP concerns (params, session, response codes). The JSON API con
 
 ### Authentication
 
-GitHub, Discord and Steam are supported. On first login, `session[:pending_auth]` holds OAuth data until the user chooses a username. After login, `session[:user_id]` is set. No session cookie exists for unauthenticated visitors. A special "guest" User is used when no session is present.
+GitHub, Discord and Steam are supported. On first login, `session[:pending_auth]` holds OAuth data until the user chooses a username. After login, `session[:user_id]` is set. A request whose session has no user acts as `Actor::Anonymous`.
 
 ### S3 integration
 

@@ -99,7 +99,7 @@ export type GetCurrentAuthData = {
 
 export type GetCurrentAuthResponses = {
   /**
-   * The current user, or null for a guest
+   * The current user, or null when not signed in
    */
   200: {
     user: UserInfo | null;
@@ -603,7 +603,7 @@ export type ShowUserData = {
 
 export type ShowUserErrors = {
   /**
-   * The user does not exist or is a system account (guest or compilatron)
+   * The user does not exist or is a system account
    */
   404: unknown;
 };
@@ -741,7 +741,7 @@ export type ListRecentMapsOfUserData = {
 
 export type ListRecentMapsOfUserErrors = {
   /**
-   * The user does not exist or is a system account (guest or compilatron)
+   * The user does not exist or is a system account
    */
   404: unknown;
 };
