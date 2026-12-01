@@ -439,6 +439,10 @@ export type CompleteUploadErrors = {
    */
   400: unknown;
   /**
+   * The CSRF token does not match the session
+   */
+  401: unknown;
+  /**
    * The upload does not exist or is not the own upload
    */
   404: unknown;
@@ -477,6 +481,10 @@ export type IssuePresignedPostsErrors = {
    * The body is not valid JSON, or a filename is invalid, or there are more than 200
    */
   400: unknown;
+  /**
+   * The CSRF token does not match the session
+   */
+  401: unknown;
   /**
    * The upload does not exist or is not the own upload
    */
@@ -519,6 +527,10 @@ export type VerifyUploadBatchErrors = {
    * The body is not valid JSON, or filenames is empty or has more than 200 entries
    */
   400: unknown;
+  /**
+   * The CSRF token does not match the session
+   */
+  401: unknown;
   /**
    * The upload does not exist or is not the own upload
    */
@@ -1051,6 +1063,10 @@ export type RegisterErrors = {
    * The body is not valid JSON or does not match the schema: name is missing or not a string, terms is missing or not a JSON boolean (the string "1" is rejected too), or timezone is neither a string nor null
    */
   400: unknown;
+  /**
+   * The CSRF token does not match the session
+   */
+  401: unknown;
   /**
    * No registration is pending
    */
