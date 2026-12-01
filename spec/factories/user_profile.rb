@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-Factory.define(:user_profile) do |f|
-  f.sequence(:name) {|n| "user%010d" % n }
-  f.association(:user)
+Factory.define(:user_profile) do |_f|
+  # Built through the user factory, which creates every user with its profile. All columns are
+  # nullable or have a default, so there is nothing to set.
 end
