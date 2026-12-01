@@ -8,8 +8,12 @@ module PastaAtlas
         load_preferences: "operations.user.preferences.load"
       ]
 
-      def call(user_id:, accept_language: nil)
-        load_preferences.call(user_id:).value!.locale || negotiate(accept_language)
+      def call(actor:, accept_language: nil) = preferred(actor) || negotiate(accept_language)
+
+      private def preferred(actor)
+        return unless actor.signed_in?
+
+        load_preferences.call(user_id: actor.user_id).value!.locale
       end
 
       private def negotiate(header)
