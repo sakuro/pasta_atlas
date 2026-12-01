@@ -18,12 +18,13 @@ RSpec.describe PastaAtlas::Policy do
   end
 
   let(:resource) { double("Resource") }
-  let(:signed_in) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:user) { double("User", id: 1) }
+  let(:signed_in) { PastaAtlas::Actor::SignedIn[user:] }
   let(:anonymous) { PastaAtlas::Actor::Anonymous[] }
 
   describe ".require_signed_in" do
-    it "succeeds for a signed-in actor" do
-      expect(PastaAtlas::Policy.require_signed_in(signed_in)).to eq(Success())
+    it "succeeds with the user of a signed-in actor" do
+      expect(PastaAtlas::Policy.require_signed_in(signed_in)).to eq(Success(user))
     end
 
     it "fails with :unauthorized for an anonymous actor" do

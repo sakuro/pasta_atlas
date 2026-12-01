@@ -22,6 +22,16 @@ RSpec.describe PastaAtlas::Policies::MapPolicy do
     end
   end
 
+  describe ".authorize_upload" do
+    it "succeeds with the user of a signed-in actor" do
+      expect(PastaAtlas::Policies::MapPolicy.authorize_upload(owner)).to eq(Success(owner.user))
+    end
+
+    it "asks an anonymous actor to sign in" do
+      expect(PastaAtlas::Policies::MapPolicy.authorize_upload(anonymous)).to eq(Failure(:unauthorized))
+    end
+  end
+
   it "reports the permissions of the owner and of another user" do
     expect(PastaAtlas::Policies::MapPolicy.new(owner, map).permissions).to eq({rename: true, delete: true})
     expect(PastaAtlas::Policies::MapPolicy.new(other, map).permissions).to eq({rename: false, delete: false})
