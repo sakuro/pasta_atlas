@@ -21,7 +21,7 @@ export const AppLayout = (props: RouteSectionProps) => {
           </a>
           <div class="navbar-item">
             <Show when={user() !== undefined}>
-              <UploadModal isGuest={user() === null} />
+              <UploadModal signedIn={user() !== null} />
             </Show>
           </div>
           <a

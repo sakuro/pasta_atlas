@@ -131,7 +131,7 @@ pagination-next = Next
 
 ## Upload modal
 upload-button = Upload
-upload-button-guest =
+upload-button-signed-out =
     .title = Sign in to upload maps
 upload-modal-title = Upload { -mapshot }
 upload-instructions-folder = Select the <strong>folder</strong> containing <code data-l10n-name="filename">mapshot.json</code>.

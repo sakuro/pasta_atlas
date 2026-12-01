@@ -19,7 +19,10 @@ export type PresignedPost = {
 export type MapSummary = {
   ulid: string;
   display_name: string;
-  user_name: string;
+  /**
+   * The name of the author, or null when the author has no public page
+   */
+  user_name: string | null;
   author_display_name: string;
   author_avatar_url: string | null;
   /**
@@ -39,7 +42,7 @@ export type MapSummary = {
 export type MapDetail = {
   ulid: string;
   display_name: string;
-  owner: UserInfo;
+  owner: Author;
   /**
    * The same as MapSummary.updated_at
    */
@@ -48,6 +51,22 @@ export type MapDetail = {
    * Sorted by tick, descending; the viewer opens the first, as the map lists show it
    */
   generations: Array<Generation>;
+  /**
+   * What the current user may do with this map
+   */
+  permissions: {
+    rename: boolean;
+    delete: boolean;
+  };
+};
+
+export type Author = {
+  /**
+   * null when the author has no public page
+   */
+  name: string | null;
+  display_name: string;
+  avatar_url: string | null;
 };
 
 export type Generation = {
@@ -614,6 +633,15 @@ export type ShowUserResponses = {
    */
   200: {
     user: UserInfo;
+    /**
+     * What the current user may do with this user
+     */
+    permissions: {
+      /**
+       * Whether the profile, preferences, credentials and account may be changed
+       */
+      manage: boolean;
+    };
   };
 };
 

@@ -21,7 +21,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue>();
 
 export const AuthProvider: ParentComponent = (props) => {
-  const guestAuth: GetCurrentAuthResponse = {
+  const signedOutAuth: GetCurrentAuthResponse = {
     user: null,
     preferences: { locale: null, timezone: "UTC", relative_timestamps: false },
   };
@@ -32,7 +32,7 @@ export const AuthProvider: ParentComponent = (props) => {
   const [authData, setAuthData] = createSignal<GetCurrentAuthResponse | undefined>(
     async () => {
       const { data } = await getCurrentAuth();
-      return data ?? guestAuth;
+      return data ?? signedOutAuth;
     },
     { loadingValue: undefined }
   );

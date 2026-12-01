@@ -6,7 +6,7 @@ import { countGraphemes, MAX_MAP_NAME_GRAPHEMES } from "../../lib/map-name";
 interface MapNameEditorProps {
   ulid: string;
   initialName: string;
-  isOwner: boolean;
+  canRename: boolean;
   onSave: (prev: string, next: string) => void;
 }
 
@@ -75,7 +75,7 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
           >
             {displayName()}
           </span>
-          <Show when={props.isOwner}>
+          <Show when={props.canRename}>
             <button class="button is-small" onClick={startEdit} data-l10n-id="map-name-edit-button">
               <span class="icon is-small">
                 <i class="fa-solid fa-pencil" />

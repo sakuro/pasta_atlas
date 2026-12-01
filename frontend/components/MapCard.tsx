@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import type { MapSummary } from "../lib/api/client";
 import { Avatar } from "./Avatar";
 import { FormattedDateTime } from "./FormattedDateTime";
@@ -5,9 +6,9 @@ import { MapInfoButton } from "./MapInfoButton";
 import { ShareButtons } from "./ShareButtons";
 
 export const MapCard = (props: { map: MapSummary }) => {
-  const isGuest = () => props.map.user_name === "guest";
   const mapHref = () => `/maps/${props.map.ulid}`;
-  const userHref = () => `/@${props.map.user_name}`;
+  // An author without a public page has no name to link to.
+  const userHref = () => (props.map.user_name === null ? undefined : `/@${props.map.user_name}`);
 
   return (
     <div class="card">
@@ -21,20 +22,22 @@ export const MapCard = (props: { map: MapSummary }) => {
       <div class="card-content">
         <div class="media">
           <div class="media-left">
-            {isGuest() ? (
-              <Avatar url={props.map.author_avatar_url} size={32} />
-            ) : (
-              <a href={userHref()}>
-                <Avatar url={props.map.author_avatar_url} size={32} />
-              </a>
-            )}
+            <Show when={userHref()} keyed fallback={<Avatar url={props.map.author_avatar_url} size={32} />}>
+              {(href) => (
+                <a href={href}>
+                  <Avatar url={props.map.author_avatar_url} size={32} />
+                </a>
+              )}
+            </Show>
           </div>
           <div class="media-content">
             <p class="title is-6">
               <a href={mapHref()}>{props.map.display_name}</a>
             </p>
             <p class="subtitle is-7">
-              {isGuest() ? props.map.author_display_name : <a href={userHref()}>{props.map.author_display_name}</a>}
+              <Show when={userHref()} keyed fallback={props.map.author_display_name}>
+                {(href) => <a href={href}>{props.map.author_display_name}</a>}
+              </Show>
             </p>
             <p class="is-size-7 has-text-grey">
               <FormattedDateTime dateTime={props.map.updated_at} />
