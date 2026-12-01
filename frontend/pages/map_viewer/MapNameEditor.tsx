@@ -103,6 +103,9 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
           expanded={false}
           errorPlacement="overlay"
           onKeyDown={(e) => {
+            // Enter and Escape also confirm or cancel an input method conversion. Safari sends that Enter after
+            // compositionend with isComposing false, but with the keyCode 229 of composition events.
+            if (e.isComposing || e.keyCode === 229) return;
             if (e.key === "Enter") void saveEdit();
             if (e.key === "Escape") cancelEdit();
           }}
