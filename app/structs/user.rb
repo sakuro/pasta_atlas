@@ -3,15 +3,8 @@
 module PastaAtlas
   module Structs
     class User < PastaAtlas::DB::Struct
-      def guest? = name == "guest"
-      def compilatron? = name == "compilatron"
-
-      # Whether this user has a publicly accessible profile and map list.
-      # System users are excluded from public visibility.
-      def public_profile? = !guest? && !compilatron?
-
-      def can_rename_map? = !guest?
-      def can_delete_map? = !guest?
+      # System users have no public profile or map list.
+      def public_profile? = SystemUsers::SEEDED.none? {|system_user| system_user.name == name }
     end
   end
 end

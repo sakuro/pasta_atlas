@@ -627,4 +627,5 @@ INSERT INTO schema_migrations (filename) VALUES
 ('20261120000000_drop_expires_at_from_generations.rb'),
 ('20261122000000_create_avatar_uploads.rb'),
 ('20261123000000_rename_verified_bytes_to_metadata_bytes_in_uploads.rb'),
-('20261127000000_require_map_display_name.rb');
+('20261127000000_require_map_display_name.rb'),
+('20261201000000_delete_guest_user.rb');

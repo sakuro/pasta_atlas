@@ -22,8 +22,8 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
       allow(user_profile_repo).to receive(:find_by_user_ids).with([1]).and_return([profile])
       allow(generation_repo).to receive(:find_latest_complete_by_map_ids).with([1]).and_return({1 => generation})
       allow(generation_repo).to receive(:find_last_completed_at_by_map_ids).with([1]).and_return({1 => updated_at})
-      allow(generation).to receive(:thumbnail_url).with("http://cdn.example.com").and_return("http://cdn.example.com/guest/map1/gen1/s1zoom_4/tile_0_0.jpg")
-      allow(generation).to receive(:metadata_url).with("http://cdn.example.com").and_return("http://cdn.example.com/guest/map1/gen1/mapshot.json")
+      allow(generation).to receive(:thumbnail_url).with("http://cdn.example.com").and_return("http://cdn.example.com/alice/map1/gen1/s1zoom_4/tile_0_0.jpg")
+      allow(generation).to receive(:metadata_url).with("http://cdn.example.com").and_return("http://cdn.example.com/alice/map1/gen1/mapshot.json")
     end
 
     it "returns success with maps and their owners" do
@@ -39,8 +39,8 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
       expect(map_info.user_info.name).to eq("alice")
       expect(map_info.user_info.display_name).to eq("Alice")
       expect(map_info.user_info.avatar_url).to be_nil
-      expect(map_info.thumbnail_url).to eq("http://cdn.example.com/guest/map1/gen1/s1zoom_4/tile_0_0.jpg")
-      expect(map_info.metadata_url).to eq("http://cdn.example.com/guest/map1/gen1/mapshot.json")
+      expect(map_info.thumbnail_url).to eq("http://cdn.example.com/alice/map1/gen1/s1zoom_4/tile_0_0.jpg")
+      expect(map_info.metadata_url).to eq("http://cdn.example.com/alice/map1/gen1/mapshot.json")
       expect(map_info.updated_at).to eq(updated_at)
 
       expect(payload[:page]).to eq(1)

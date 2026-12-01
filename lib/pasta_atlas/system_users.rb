@@ -7,13 +7,12 @@ module PastaAtlas
     Definition = Data.define(:name, :display_name, :avatar_s3_key)
 
     SEEDED = [
-      Definition[name: "guest", display_name: "Guest", avatar_s3_key: nil],
       Definition[name: "compilatron", display_name: "Compilatron", avatar_s3_key: "compilatron/avatar/compilatron.png"]
     ].freeze
     public_constant :SEEDED
 
-    # `api` and `admin` have no account; nobody can register under these names.
-    RESERVED_NAMES = [*SEEDED.map(&:name), "api", "admin"].freeze
+    # `api`, `admin` and `guest` have no account; nobody can register under these names.
+    RESERVED_NAMES = [*SEEDED.map(&:name), "api", "admin", "guest"].freeze
     public_constant :RESERVED_NAMES
   end
 end
