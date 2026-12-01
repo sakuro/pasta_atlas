@@ -20,4 +20,4 @@ OmniAuth redirects here on failure. Redirects to `/?auth_error=<message>`, where
 
 ## DELETE /auth/session
 
-Clears `session[:user_id]`. Redirects to `/`.
+Clears the session and redirects to `/`, also when the CSRF token is of a session that has already ended (signed out in another tab).
