@@ -1,7 +1,8 @@
 import { createEffect, createSignal, Show } from "solid-js";
 import { useToast } from "../../contexts/ToastContext";
 import { errorKey, updateMapName } from "../../lib/api/client";
-import { countGraphemes, MAP_NAME_RULE } from "../../lib/text-rules";
+import { CountedTextField } from "../../components/CountedTextField";
+import { MAP_NAME_RULE, validate } from "../../lib/text-rules";
 
 interface MapNameEditorProps {
   ulid: string;
@@ -15,8 +16,7 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
   const [displayName, setDisplayName] = createSignal(() => props.initialName);
   const [isEditing, setIsEditing] = createSignal(false);
   const [editValue, setEditValue] = createSignal("");
-  const editGraphemeCount = () => countGraphemes(editValue().trim());
-  const canSave = () => editGraphemeCount() > 0 && editGraphemeCount() <= MAP_NAME_RULE.limit;
+  const canSave = () => validate(MAP_NAME_RULE, editValue()).error === null;
   let inputEl: HTMLInputElement | undefined;
 
   // Ref callbacks run before the element is attached, where focus() has no effect;
@@ -51,7 +51,7 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
     if (!canSave()) return;
     const { data, error, response } = await updateMapName({
       path: { ulid: props.ulid },
-      body: { display_name: editValue().trim() },
+      body: { display_name: editValue() },
     });
     if (data) {
       const prev = displayName();
@@ -94,52 +94,46 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
         </span>
       }
     >
-      <div class="field has-addons mb-0" style={{ "flex-shrink": 1, "min-width": 0, "margin-right": "0.25rem" }}>
-        <div class="control">
-          <input
-            class="input is-small"
-            type="text"
-            value={editValue()}
-            onInput={(e) => setEditValue(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void saveEdit();
-              if (e.key === "Escape") cancelEdit();
-            }}
-            ref={(el) => {
-              inputEl = el;
-            }}
-            style={{ "min-width": "8rem", "max-width": "20rem" }}
-          />
-        </div>
-        <div class="control">
-          <span
-            class={[
-              "button is-small is-static",
-              editGraphemeCount() > MAP_NAME_RULE.limit ? "has-text-danger" : "has-text-grey-light",
-            ]}
-          >
-            {editGraphemeCount()} / {MAP_NAME_RULE.limit}
-          </span>
-        </div>
-        <div class="control">
-          <button
-            class="button is-small is-success"
-            onClick={() => void saveEdit()}
-            disabled={!canSave()}
-            data-l10n-id="map-name-save-button"
-          >
-            <span class="icon is-small">
-              <i class="fa-solid fa-check" />
-            </span>
-          </button>
-        </div>
-        <div class="control">
-          <button class="button is-small" onClick={cancelEdit} data-l10n-id="map-name-cancel-button">
-            <span class="icon is-small">
-              <i class="fa-solid fa-xmark" />
-            </span>
-          </button>
-        </div>
+      <div style={{ "flex-shrink": 1, "min-width": 0, "margin-right": "0.25rem" }}>
+        <CountedTextField
+          rule={MAP_NAME_RULE}
+          value={editValue()}
+          onInput={(value) => setEditValue(value)}
+          size="small"
+          expanded={false}
+          errorPlacement="overlay"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") void saveEdit();
+            if (e.key === "Escape") cancelEdit();
+          }}
+          ref={(el) => {
+            inputEl = el;
+          }}
+          style={{ "min-width": "8rem", "max-width": "20rem" }}
+          after={
+            <>
+              <div class="control">
+                <button
+                  class="button is-small is-success"
+                  onClick={() => void saveEdit()}
+                  disabled={!canSave()}
+                  data-l10n-id="map-name-save-button"
+                >
+                  <span class="icon is-small">
+                    <i class="fa-solid fa-check" />
+                  </span>
+                </button>
+              </div>
+              <div class="control">
+                <button class="button is-small" onClick={cancelEdit} data-l10n-id="map-name-cancel-button">
+                  <span class="icon is-small">
+                    <i class="fa-solid fa-xmark" />
+                  </span>
+                </button>
+              </div>
+            </>
+          }
+        />
       </div>
     </Show>
   );
