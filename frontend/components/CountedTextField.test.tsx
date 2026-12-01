@@ -37,6 +37,13 @@ describe("CountedTextField", () => {
     expect(container.querySelector(".help.is-danger")?.getAttribute("data-l10n-id")).toBe("error-map-name-too-long");
   });
 
+  it("highlights the counter when combining marks make the value too long", () => {
+    const container = mount("a" + "́".repeat(300));
+
+    expect(counter(container).textContent).toBe("1 / 30");
+    expect(counter(container).classList.contains("has-text-danger")).toBe(true);
+  });
+
   it("shows the error for disallowed characters in place of the help", () => {
     const container = mount("bad\tname", MAP_NAME_RULE, "edit-display-name-help");
 

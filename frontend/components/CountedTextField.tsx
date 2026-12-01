@@ -57,7 +57,7 @@ export const CountedTextField = (props: CountedTextFieldProps) => {
             class={[
               "button is-static",
               { "is-small": props.size === "small" },
-              result().count > props.rule.limit ? "has-text-danger" : "has-text-grey-light",
+              result().error === props.rule.tooLongError ? "has-text-danger" : "has-text-grey-light",
             ]}
           >
             {result().count} / {props.rule.limit}

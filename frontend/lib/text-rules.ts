@@ -27,14 +27,16 @@ const allowedCharacters = (rule: TextRule, value: string): boolean =>
   (rule.disallowedPattern === null || !rule.disallowedPattern.test(value));
 
 export const validate = (rule: TextRule, value: string): TextValidation => {
-  const normalized = value.replace(rule.stripPattern, "");
+  const stripped = value.replace(rule.stripPattern, "");
+  const normalized = VISIBLE_CHAR.test(stripped) ? stripped : "";
   const count = countGraphemes(normalized);
+  const codePoints = [...normalized].length;
   const error =
     normalized === ""
       ? rule.blankError
       : !allowedCharacters(rule, normalized)
         ? rule.invalidCharsError
-        : count > rule.limit
+        : count > rule.limit || codePoints > rule.limit * CODE_POINTS_PER_GRAPHEME
           ? rule.tooLongError
           : null;
   return { normalized, count, error };
@@ -42,6 +44,12 @@ export const validate = (rule: TextRule, value: string): TextValidation => {
 
 const ASCII_WHITESPACE_AT_EDGES = /^[\t\n\v\f\r ]+|[\t\n\v\f\r ]+$/g;
 const WHITE_SPACE_AT_EDGES = /^\p{White_Space}+|\p{White_Space}+$/gu;
+// A value with only whitespace, default ignorable characters (such as ZWNJ, variation selectors or Hangul
+// fillers) and combining marks looks empty, so it is treated as empty.
+const VISIBLE_CHAR = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}\p{M}]/u;
+// The grapheme limit alone lets one cluster carry any number of combining marks. Common clusters, such as
+// family emoji or subdivision flags, take up to 7 code points.
+const CODE_POINTS_PER_GRAPHEME = 10;
 // Control characters, line and paragraph separators, and format characters except ZWNJ, ZWJ and the
 // variation selectors. The v flag's -- is the set difference that Ruby writes as &&[^...].
 const DISALLOWED_CHARS = /[\p{Cc}\p{Zl}\p{Zp}]|[\p{Cf}--[\u{200C}\u{200D}\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]]/v;

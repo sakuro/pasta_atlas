@@ -23,7 +23,8 @@ module PastaAtlas
 
     class Rule
       def validate(value)
-        normalized = value.gsub(strip_pattern, "")
+        stripped = value.gsub(strip_pattern, "")
+        normalized = stripped.match?(VISIBLE_CHAR) ? stripped : ""
         count = normalized.scan(/\X/).size
         Result[normalized:, count:, error: error_for(normalized, count)]
       end
@@ -31,7 +32,7 @@ module PastaAtlas
       private def error_for(normalized, count)
         return blank_error if normalized.empty?
         return invalid_chars_error unless allowed_characters?(normalized)
-        return too_long_error if count > limit
+        return too_long_error if count > limit || normalized.length > limit * CODE_POINTS_PER_GRAPHEME
 
         nil
       end
@@ -51,6 +52,16 @@ module PastaAtlas
 
     WHITE_SPACE_AT_EDGES = /\A\p{White_Space}+|\p{White_Space}+\z/
     private_constant :WHITE_SPACE_AT_EDGES
+
+    # A value with only whitespace, default ignorable characters (such as ZWNJ, variation selectors or
+    # Hangul fillers) and combining marks looks empty, so it is treated as empty.
+    VISIBLE_CHAR = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}\p{M}]/
+    private_constant :VISIBLE_CHAR
+
+    # The grapheme limit alone lets one cluster carry any number of combining marks. Common clusters,
+    # such as family emoji or subdivision flags, take up to 7 code points.
+    CODE_POINTS_PER_GRAPHEME = 10
+    private_constant :CODE_POINTS_PER_GRAPHEME
 
     # Rejected anywhere: control characters, line and paragraph separators, and format characters
     # (bidirectional controls, invisible characters) except those text needs:
