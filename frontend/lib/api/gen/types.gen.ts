@@ -1081,7 +1081,7 @@ export type RegisterErrors = {
   422: {
     error:
       | "error-terms-required"
-      | "error-username-empty"
+      | "error-username-blank"
       | "error-username-too-long"
       | "error-username-invalid-chars"
       | "error-username-reserved"

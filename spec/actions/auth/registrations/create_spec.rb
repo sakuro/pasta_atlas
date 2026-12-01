@@ -79,7 +79,7 @@ RSpec.describe PastaAtlas::Actions::Auth::Registrations::Create do
     before do
       allow(create_registration).to receive(:call)
         .with(hash_including(name: ""))
-        .and_return(Failure([:invalid, "error-username-empty"]))
+        .and_return(Failure([:invalid, "error-username-blank"]))
     end
 
     it "returns 422 with the error of the operation" do
@@ -88,7 +88,7 @@ RSpec.describe PastaAtlas::Actions::Auth::Registrations::Create do
       expect(response.status).to eq(422)
       expect(response).to conform_to_openapi("POST /auth/register")
       body = JSON.parse(response.body.join)
-      expect(body["error"]).to eq("error-username-empty")
+      expect(body["error"]).to eq("error-username-blank")
     end
   end
 

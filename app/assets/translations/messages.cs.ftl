@@ -80,7 +80,7 @@ registration-terms-agree = Souhlasím s výše uvedeným.
 registration-submit = Vytvořit účet
 
 ## Registration errors
-error-username-empty = Uživatelské jméno nesmí být prázdné.
+error-username-blank = Uživatelské jméno nesmí být prázdné.
 error-username-too-long = Uživatelské jméno musí mít nejvýše 15 znaků.
 error-username-invalid-chars = Uživatelské jméno smí obsahovat pouze písmena, číslice, pomlčky a podtržítka a musí začínat a končit písmenem nebo číslicí.
 error-username-reserved = Toto uživatelské jméno je rezervováno.

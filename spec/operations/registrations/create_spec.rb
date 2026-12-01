@@ -26,7 +26,7 @@ RSpec.describe PastaAtlas::Operations::Registrations::Create do
         result = operation.call(name: "", timezone: "UTC", provider: "github", uid: "123", avatar_url: "")
 
         expect(result).to be_failure
-        expect(result.failure).to eq([:invalid, "error-username-empty"])
+        expect(result.failure).to eq([:invalid, "error-username-blank"])
       end
     end
 
