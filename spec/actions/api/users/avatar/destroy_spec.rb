@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Avatar::Destroy do
-  let(:verify_ownership) { instance_double(PastaAtlas::Operations::User::VerifyOwnership) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
   let(:destroy_avatar) { instance_double(PastaAtlas::Operations::User::Avatar::Destroy) }
-  let(:user_resolver) { instance_double(PastaAtlas::Resolvers::UserResolver) }
-  let(:action) { PastaAtlas::Actions::API::Users::Avatar::Destroy.new(verify_ownership:, destroy_avatar:, user_resolver:) }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver) }
+  let(:action) { PastaAtlas::Actions::API::Users::Avatar::Destroy.new(authorize_user:, destroy_avatar:, actor_resolver:) }
 
   let(:user) { double("User", id: 1, name: "wube") }
   let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube"} }
 
-  before { allow(user_resolver).to receive(:call).with(1).and_return(user) }
+  before { allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: user.id]) }
 
   context "when the user owns the profile" do
     before do
-      allow(verify_ownership).to receive(:call).with(current_user: user, user_name: "wube").and_return(Success(user))
+      allow(authorize_user).to receive(:call).with(actor: PastaAtlas::Actor::SignedIn[user_id: user.id], user_name: "wube", rule: :manage).and_return(Success(user))
       allow(destroy_avatar).to receive(:call).with(user:).and_return(Success(user))
     end
 
@@ -27,7 +27,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Avatar::Destroy do
 
   context "when the user does not own the profile" do
     before do
-      allow(verify_ownership).to receive(:call).and_return(Failure(:forbidden))
+      allow(authorize_user).to receive(:call).and_return(Failure(:forbidden))
       allow(destroy_avatar).to receive(:call)
     end
 

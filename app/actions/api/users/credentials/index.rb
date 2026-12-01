@@ -7,7 +7,7 @@ module PastaAtlas
         module Credentials
           class Index < PastaAtlas::Action
             include Deps[
-              "operations.user.verify_ownership",
+              authorize_user: "operations.user.authorize",
               load_credentials: "operations.user.credentials.load"
             ]
 
@@ -15,9 +15,10 @@ module PastaAtlas
             private_constant :PROVIDERS
 
             def handle(request, response)
-              result = verify_ownership.call(
-                current_user: current_user(request),
-                user_name: request.params[:user_name]
+              result = authorize_user.call(
+                actor: current_actor(request),
+                user_name: request.params[:user_name],
+                rule: :manage
               )
               case result
               in Failure(Symbol => status)

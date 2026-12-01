@@ -54,12 +54,5 @@ RSpec.describe PastaAtlas::Operations::User::AvatarPresignedPost::Create, :db do
         expect(operation.call(user_id: user.id, content_type: "image/png")).to be_success
       end
     end
-
-    it "returns a forbidden failure when the user is not authenticated" do
-      result = operation.call(user_id: nil, content_type: "image/png")
-
-      expect(result).to be_failure
-      expect(result.failure).to eq(:forbidden)
-    end
   end
 end

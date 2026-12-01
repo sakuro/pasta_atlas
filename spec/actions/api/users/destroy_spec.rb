@@ -1,18 +1,18 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Destroy do
-  let(:verify_ownership) { instance_double(PastaAtlas::Operations::User::VerifyOwnership) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
   let(:destroy_user) { instance_double(PastaAtlas::Operations::User::Destroy) }
-  let(:user_resolver) { instance_double(PastaAtlas::Resolvers::UserResolver) }
-  let(:action) { PastaAtlas::Actions::API::Users::Destroy.new(verify_ownership:, destroy_user:, user_resolver:) }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver) }
+  let(:action) { PastaAtlas::Actions::API::Users::Destroy.new(authorize_user:, destroy_user:, actor_resolver:) }
 
   let(:user) { double("User", id: 1, name: "wube") }
   let(:session) { {"user_id" => 1} }
   let(:env) { {"rack.session" => session, :user_name => "wube", :confirm_user_name => "wube"} }
 
   before do
-    allow(user_resolver).to receive(:call).with(1).and_return(user)
-    allow(verify_ownership).to receive(:call).with(current_user: user, user_name: "wube").and_return(Success(user))
+    allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: user.id])
+    allow(authorize_user).to receive(:call).with(actor: PastaAtlas::Actor::SignedIn[user_id: user.id], user_name: "wube", rule: :manage).and_return(Success(user))
   end
 
   context "when the account is deleted" do

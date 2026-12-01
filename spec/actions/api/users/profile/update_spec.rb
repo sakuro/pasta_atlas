@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Profile::Update do
-  let(:verify_ownership) { instance_double(PastaAtlas::Operations::User::VerifyOwnership) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
   let(:update_profile) { instance_double(PastaAtlas::Operations::User::Profile::Update) }
   let(:load_profile) { instance_double(PastaAtlas::Operations::User::Profile::Load) }
-  let(:user_resolver) { instance_double(PastaAtlas::Resolvers::UserResolver) }
-  let(:action) { PastaAtlas::Actions::API::Users::Profile::Update.new(verify_ownership:, load_profile:, update_profile:, user_resolver:) }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver) }
+  let(:action) { PastaAtlas::Actions::API::Users::Profile::Update.new(authorize_user:, load_profile:, update_profile:, actor_resolver:) }
 
-  let(:guest) { double("User", id: 0, name: "guest") }
   let(:user) { double("User", id: 1, name: "wube") }
 
   before do
@@ -19,16 +18,16 @@ RSpec.describe PastaAtlas::Actions::API::Users::Profile::Update do
     let(:env) { {"rack.session" => {}, :user_name => "wube", :display_name => "Wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(nil).and_return(guest)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: guest, user_name: "wube")
-        .and_return(Failure(:forbidden))
+      allow(actor_resolver).to receive(:call).with(nil).and_return(PastaAtlas::Actor::Anonymous[])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::Anonymous[], user_name: "wube", rule: :manage)
+        .and_return(Failure(:unauthorized))
     end
 
-    it "returns 403" do
+    it "returns 401" do
       response = action.call(env)
 
-      expect(response.status).to eq(403)
+      expect(response.status).to eq(401)
       expect(response).to conform_to_openapi("PATCH /api/v1/users/{user_name}/profile")
     end
   end
@@ -38,9 +37,9 @@ RSpec.describe PastaAtlas::Actions::API::Users::Profile::Update do
     let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube", :display_name => "Wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(1).and_return(other_user)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: other_user, user_name: "wube")
+      allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: other_user.id])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::SignedIn[user_id: other_user.id], user_name: "wube", rule: :manage)
         .and_return(Failure(:forbidden))
     end
 
@@ -56,9 +55,9 @@ RSpec.describe PastaAtlas::Actions::API::Users::Profile::Update do
     let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube", :display_name => "Wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(1).and_return(user)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: user, user_name: "wube")
+      allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: user.id])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::SignedIn[user_id: user.id], user_name: "wube", rule: :manage)
         .and_return(Success(user))
       allow(update_profile).to receive(:call)
         .with(hash_including(user:))

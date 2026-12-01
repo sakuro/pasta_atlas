@@ -7,7 +7,7 @@ require "json"
 
 module PastaAtlas
   class Action < Hanami::Action
-    include Deps["resolvers.actor_resolver", "resolvers.user_resolver", "routes", "system_users.guest"]
+    include Deps["resolvers.actor_resolver", "routes", "system_users.guest"]
     include Dry::Monads[:result]
 
     # An unparsable JSON body, including one with a duplicate key (json 3 rejects those), would
@@ -33,8 +33,6 @@ module PastaAtlas
     end
 
     private def current_actor(request) = actor_resolver.call(request.session[:user_id])
-
-    private def current_user(request) = user_resolver.call(request.session[:user_id])
 
     private def current_user_id(request) = request.session[:user_id] || guest_user_id
 

@@ -6,18 +6,16 @@ module PastaAtlas
       module Users
         class Show < PastaAtlas::Action
           include Deps[
-            "operations.user.find_by_name",
+            authorize_user: "operations.user.authorize",
             load_profile: "operations.user.profile.load"
           ]
 
           def handle(request, response)
-            result = find_by_name.call(user_name: request.params[:user_name])
+            result = authorize_user.call(actor: current_actor(request), user_name: request.params[:user_name], rule: :view)
             case result
             in Failure(Symbol => status)
               halt status
             in Success(user)
-              halt :not_found unless user.public_profile?
-
               profile_data = load_profile.call(user_id: user.id).value!
               json_response(response, {
                 user: {

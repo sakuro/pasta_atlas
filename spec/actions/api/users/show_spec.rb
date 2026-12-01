@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Show do
-  let(:find_by_name) { instance_double(PastaAtlas::Operations::User::FindByName) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
+  let(:actor) { PastaAtlas::Actor::Anonymous[] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:load_profile) { instance_double(PastaAtlas::Operations::User::Profile::Load) }
-  let(:action) { PastaAtlas::Actions::API::Users::Show.new(find_by_name:, load_profile:) }
+  let(:action) { PastaAtlas::Actions::API::Users::Show.new(actor_resolver:, authorize_user:, load_profile:) }
 
   let(:user) { double("User", id: 1, name: "wube", public_profile?: true) }
 
@@ -12,7 +14,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Show do
   end
 
   context "when the user is found" do
-    before { allow(find_by_name).to receive(:call).with(user_name: "wube").and_return(Success(user)) }
+    before { allow(authorize_user).to receive(:call).with(actor:, user_name: "wube", rule: :view).and_return(Success(user)) }
 
     it "returns 200 with user data" do
       response = action.call({user_name: "wube"})
@@ -26,13 +28,11 @@ RSpec.describe PastaAtlas::Actions::API::Users::Show do
     end
   end
 
-  context "when the user is the guest account" do
-    let(:guest) { double("User", id: 999, name: "guest", public_profile?: false) }
-
-    before { allow(find_by_name).to receive(:call).with(user_name: "guest").and_return(Success(guest)) }
+  context "when the user is a system account" do
+    before { allow(authorize_user).to receive(:call).with(actor:, user_name: "compilatron", rule: :view).and_return(Failure(:not_found)) }
 
     it "returns 404" do
-      response = action.call({user_name: "guest"})
+      response = action.call({user_name: "compilatron"})
 
       expect(response.status).to eq(404)
       expect(response).to conform_to_openapi("GET /api/v1/users/{user_name}")
@@ -40,7 +40,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Show do
   end
 
   context "when the user does not exist" do
-    before { allow(find_by_name).to receive(:call).with(user_name: "nobody").and_return(Failure(:not_found)) }
+    before { allow(authorize_user).to receive(:call).with(actor:, user_name: "nobody", rule: :view).and_return(Failure(:not_found)) }
 
     it "returns 404" do
       response = action.call({user_name: "nobody"})

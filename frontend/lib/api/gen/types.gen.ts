@@ -564,9 +564,17 @@ export type DeleteUserErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own account
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own account
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
   /**
    * A cleanup message could not be queued; the account is kept and the request can be repeated
    */
@@ -622,9 +630,17 @@ export type DeleteAvatarData = {
 
 export type DeleteAvatarErrors = {
   /**
-   * Guest, or not the own profile
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own profile
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
 };
 
 export type DeleteAvatarResponses = {
@@ -647,9 +663,17 @@ export type ListCredentialsData = {
 
 export type ListCredentialsErrors = {
   /**
-   * Guest, or not the own account
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own account
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
 };
 
 export type ListCredentialsResponses = {
@@ -676,11 +700,15 @@ export type UnlinkCredentialData = {
 
 export type UnlinkCredentialErrors = {
   /**
-   * Guest, or not the own account
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own account
    */
   403: unknown;
   /**
-   * The provider is not supported
+   * The user does not exist or is a system account, or the provider is not supported
    */
   404: unknown;
   /**
@@ -740,9 +768,17 @@ export type ShowPreferencesData = {
 
 export type ShowPreferencesErrors = {
   /**
-   * Guest, or not the own account
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own account
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
 };
 
 export type ShowPreferencesResponses = {
@@ -793,9 +829,17 @@ export type UpdatePreferencesErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own account
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own account
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
 };
 
 export type UpdatePreferencesResponses = {
@@ -823,9 +867,17 @@ export type ShowProfileData = {
 
 export type ShowProfileErrors = {
   /**
-   * Guest, or not the own profile
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own profile
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
 };
 
 export type ShowProfileResponses = {
@@ -868,9 +920,17 @@ export type UpdateProfileErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own profile
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own profile
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
   /**
    * The display name or the avatar was rejected; nothing is changed
    */
@@ -920,9 +980,17 @@ export type CreateAvatarPresignedPostErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own profile
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own profile
    */
   403: unknown;
+  /**
+   * The user does not exist or is a system account
+   */
+  404: unknown;
   /**
    * The user holds 10 keys that are unexpired and not applied
    */

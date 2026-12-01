@@ -8,7 +8,7 @@ module PastaAtlas
           module AvatarPresignedPost
             class Create < PastaAtlas::Action
               include Deps[
-                "operations.user.verify_ownership",
+                authorize_user: "operations.user.authorize",
                 create_avatar_presigned_post: "operations.user.avatar_presigned_post.create"
               ]
 
@@ -20,9 +20,10 @@ module PastaAtlas
               def handle(request, response)
                 halt :bad_request unless request.params.valid?
 
-                result = verify_ownership.call(
-                  current_user: current_user(request),
-                  user_name: request.params[:user_name]
+                result = authorize_user.call(
+                  actor: current_actor(request),
+                  user_name: request.params[:user_name],
+                  rule: :manage
                 )
                 case result
                 in Failure(Symbol => status)
