@@ -244,7 +244,7 @@ export type ShowMapResponse = ShowMapResponses[keyof ShowMapResponses];
 export type UpdateMapNameData = {
   body: {
     /**
-     * Leading and trailing whitespace is stripped; must not be empty; at most 30 grapheme clusters; the same character rule as the profile display name.
+     * Unicode whitespace at the edges is removed; must not be empty then; at most 30 grapheme clusters; the same character rule as the profile display name.
      */
     display_name: string;
   };
@@ -363,7 +363,7 @@ export type CreateUploadData = {
      */
     total_image_count: number;
     /**
-     * Leading and trailing whitespace is stripped, and the stripped name must not be empty; at most 30 grapheme clusters and the same character rule as updateMapName.
+     * Unicode whitespace at the edges is removed, and the rest must not be empty; at most 30 grapheme clusters and the same character rule as updateMapName.
      */
     display_name: string;
   };
@@ -374,7 +374,7 @@ export type CreateUploadData = {
 
 export type CreateUploadErrors = {
   /**
-   * The body is not valid JSON or does not match the schema (the string "5" or the float 5.0 is rejected as total_image_count), or the name is empty after stripping
+   * The body is not valid JSON or does not match the schema (the string "5" or the float 5.0 is rejected as total_image_count)
    */
   400: unknown;
   /**
@@ -931,7 +931,7 @@ export type ShowProfileResponse = ShowProfileResponses[keyof ShowProfileResponse
 export type UpdateProfileData = {
   body: {
     /**
-     * At most 30 grapheme clusters; no control characters, no whitespace other than a plain space and no format characters other than ZWJ and variation selectors (the same rule as map names). Empty clears it.
+     * Unicode whitespace at the edges is removed; at most 30 grapheme clusters; no control characters, line or paragraph separators, and no format characters other than ZWNJ, ZWJ and variation selectors (the same rule as map names). Empty clears it.
      */
     display_name: string;
     /**
@@ -1045,7 +1045,7 @@ export type CreateAvatarPresignedPostResponse =
 export type RegisterData = {
   body: {
     /**
-     * Lowercased, then at most 15 characters of ASCII letters, digits, - and _, starting and ending with a letter or digit; guest, compilatron, api and admin are reserved
+     * ASCII whitespace at the edges is removed and the rest lowercased, then at most 15 characters of ASCII letters, digits, - and _, starting and ending with a letter or digit; guest, compilatron, api and admin are reserved
      */
     name: string;
     /**
