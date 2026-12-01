@@ -45,3 +45,7 @@ Every alarm notifies the `pasta-atlas-production-alarms` SNS topic, which emails
 | `…-app-5xx-rate` | CloudFront `5xxErrorRate` of the application distribution | 5% or more |
 
 `Errors` counts unhandled exceptions and timeouts. A 500 that Puma returns normally is not an invocation error, so the CloudFront alarm is the one that sees it. With little traffic a single failed request exceeds 5%, which is intended. Missing data counts as healthy, so an idle site does not alarm; the NAT alarm is the exception, because its metric is always published.
+
+## Dashboard
+
+The CloudWatch dashboard `pasta-atlas-production` (`terraform/production/dashboard.tf`) shows trends that the alarms do not: RDS storage (free space and WAL), connections, CPU and memory; invocations, duration and concurrency of the `app` function; size and object count of the `mapshots` bucket; and requests, downloaded bytes and the 5xx error rate of both CloudFront distributions. Metrics that are normally zero, such as the errors of the other functions and the dead-letter queue, are left to the alarms. S3 publishes its storage metrics once a day.
