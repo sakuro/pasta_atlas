@@ -148,6 +148,8 @@ Starts the daemons of [`pitchfork.toml`](../../pitchfork.toml) and returns once 
 
 `pitchfork logs <daemon>` shows one daemon's log, and `pitchfork restart <daemon>` restarts one daemon.
 
+The web server restarts by itself (hanami-reloader, see the [`Guardfile`](../../Guardfile)) when Ruby code or templates change, and when the `assets` or `frontend` daemon rewrites `public/assets/assets.json`: Hanami reads that manifest once per process, and a rebuild gives the bundles new fingerprinted names. Reload the browser after the restart.
+
 Production runs the same message handling in Lambda functions triggered by SQS (see [Lambda](../operations/lambda.md)).
 
 Access the app at **http://localhost:2300**.
