@@ -11,6 +11,7 @@ import { ShareButtons } from "../../components/ShareButtons";
 import { LeafletMap, type Mapshot } from "./leaflet/LeafletMap";
 import { getParam, setParams } from "./url_params";
 import { uploadsCompleted } from "../../lib/upload-events";
+import { notifySessionEnded } from "../../lib/session-events";
 
 interface MapViewerProps {
   ulid: string;
@@ -82,6 +83,8 @@ export const MapViewer = (props: MapViewerProps) => {
     if (res.type === "opaqueredirect") {
       showToast("map-deletion-requested", "info");
       navigate("/");
+    } else if (res.status === 401) {
+      notifySessionEnded();
     }
   };
 

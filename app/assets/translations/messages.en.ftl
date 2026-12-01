@@ -24,6 +24,7 @@ surface-aquilo = Aquilo
 
 ## Errors
 error-load-failed = Failed to load data.
+error-session-ended = Your session has ended. Please sign in again.
 error-user-not-found = User not found.
 error-map-not-found = Map not found.
 error-page-not-found = Page not found.

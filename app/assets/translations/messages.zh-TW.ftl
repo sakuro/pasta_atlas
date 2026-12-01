@@ -24,6 +24,7 @@ surface-aquilo = 阿魁洛星
 
 ## Errors
 error-load-failed = 資料載入失敗。
+error-session-ended = 工作階段已結束，請重新登入。
 error-user-not-found = 找不到該使用者。
 error-map-not-found = 找不到該地圖。
 error-page-not-found = 找不到該頁面。

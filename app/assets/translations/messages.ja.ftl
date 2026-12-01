@@ -24,6 +24,7 @@ surface-aquilo = アクィロ
 
 ## Errors
 error-load-failed = データの読み込みに失敗しました。
+error-session-ended = セッションが終了しました。もう一度ログインしてください。
 error-user-not-found = ユーザーが見つかりません。
 error-map-not-found = マップが見つかりません。
 error-page-not-found = ページが見つかりません。

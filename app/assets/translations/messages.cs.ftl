@@ -54,6 +54,7 @@ surface-aquilo = Aquilo
 
 ## Errors
 error-load-failed = Nepodařilo se načíst data.
+error-session-ended = Vaše relace skončila. Přihlaste se prosím znovu.
 error-user-not-found = Uživatel nebyl nalezen.
 error-map-not-found = Mapa nebyla nalezena.
 error-page-not-found = Stránka nebyla nalezena.

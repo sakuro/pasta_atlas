@@ -24,6 +24,7 @@ surface-aquilo = 玄冥星
 
 ## Errors
 error-load-failed = 数据加载失败。
+error-session-ended = 会话已结束，请重新登录。
 error-user-not-found = 找不到该用户。
 error-map-not-found = 找不到该地图。
 error-page-not-found = 找不到该页面。

@@ -1,4 +1,5 @@
 import { client } from "./gen/client.gen";
+import { notifySessionEnded } from "../session-events";
 
 // requestMapDeletion is answered with a redirect; call it with fetch and redirect: "manual" instead (see MapViewer).
 export * from "./gen";
@@ -19,4 +20,9 @@ client.setConfig({ baseUrl: window.location.origin });
 client.interceptors.request.use((request) => {
   request.headers.set("X-CSRF-Token", csrfToken());
   return request;
+});
+
+client.interceptors.response.use((response) => {
+  if (response.status === 401) notifySessionEnded();
+  return response;
 });
