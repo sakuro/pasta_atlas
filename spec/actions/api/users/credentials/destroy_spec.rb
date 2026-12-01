@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Credentials::Destroy do
-  let(:verify_ownership) { instance_double(PastaAtlas::Operations::User::VerifyOwnership) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
   let(:unlink) { instance_double(PastaAtlas::Operations::User::Credentials::Unlink) }
-  let(:user_resolver) { instance_double(PastaAtlas::Resolvers::UserResolver) }
-  let(:action) { PastaAtlas::Actions::API::Users::Credentials::Destroy.new(verify_ownership:, unlink:, user_resolver:) }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver) }
+  let(:action) { PastaAtlas::Actions::API::Users::Credentials::Destroy.new(authorize_user:, unlink:, actor_resolver:) }
 
   let(:user) { double("User", id: 1, name: "wube") }
   let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube", :provider => "github"} }
   let(:operation) { "DELETE /api/v1/users/{user_name}/credentials/{provider}" }
 
-  before { allow(user_resolver).to receive(:call).with(1).and_return(user) }
+  before { allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: user.id]) }
 
   context "when the user owns the credentials" do
-    before { allow(verify_ownership).to receive(:call).with(current_user: user, user_name: "wube").and_return(Success(user)) }
+    before { allow(authorize_user).to receive(:call).with(actor: PastaAtlas::Actor::SignedIn[user_id: user.id], user_name: "wube", rule: :manage).and_return(Success(user)) }
 
     it "returns 204 after unlinking the provider" do
       allow(unlink).to receive(:call).with(user_id: 1, provider: "github").and_return(Success())
@@ -47,7 +47,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Credentials::Destroy do
 
   context "when the user does not own the credentials" do
     before do
-      allow(verify_ownership).to receive(:call).and_return(Failure(:forbidden))
+      allow(authorize_user).to receive(:call).and_return(Failure(:forbidden))
       allow(unlink).to receive(:call)
     end
 

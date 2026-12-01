@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 RSpec.describe PastaAtlas::Actions::API::Users::Maps::Index do
-  let(:find_by_name) { instance_double(PastaAtlas::Operations::User::FindByName) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
+  let(:actor) { PastaAtlas::Actor::Anonymous[] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:list_recent_maps) { instance_double(PastaAtlas::Operations::Maps::ListRecentByUser) }
-  let(:action) { PastaAtlas::Actions::API::Users::Maps::Index.new(find_by_name:, list_recent_maps:) }
+  let(:action) { PastaAtlas::Actions::API::Users::Maps::Index.new(actor_resolver:, authorize_user:, list_recent_maps:) }
 
   let(:user) { double("User", id: 1, name: "wube", public_profile?: true) }
   let(:user_info) { PastaAtlas::Values::UserInfo[name: "wube", display_name: "Wube", avatar_url: nil] }
@@ -21,7 +23,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Maps::Index do
   context "when the user does not exist" do
     let(:env) { {"rack.session" => {}, :user_name => "nobody"} }
 
-    before { allow(find_by_name).to receive(:call).with(user_name: "nobody").and_return(Failure(:not_found)) }
+    before { allow(authorize_user).to receive(:call).with(actor:, user_name: "nobody", rule: :view).and_return(Failure(:not_found)) }
 
     it "returns 404" do
       response = action.call(env)
@@ -31,11 +33,10 @@ RSpec.describe PastaAtlas::Actions::API::Users::Maps::Index do
     end
   end
 
-  context "when the requested user is the guest account" do
-    let(:guest) { double("User", id: 999, name: "guest", public_profile?: false) }
-    let(:env) { {"rack.session" => {}, :user_name => "guest"} }
+  context "when the requested user is a system account" do
+    let(:env) { {"rack.session" => {}, :user_name => "compilatron"} }
 
-    before { allow(find_by_name).to receive(:call).with(user_name: "guest").and_return(Success(guest)) }
+    before { allow(authorize_user).to receive(:call).with(actor:, user_name: "compilatron", rule: :view).and_return(Failure(:not_found)) }
 
     it "returns 404" do
       response = action.call(env)
@@ -49,7 +50,7 @@ RSpec.describe PastaAtlas::Actions::API::Users::Maps::Index do
     let(:env) { {"rack.session" => {}, :user_name => "wube"} }
 
     before do
-      allow(find_by_name).to receive(:call).with(user_name: "wube").and_return(Success(user))
+      allow(authorize_user).to receive(:call).with(actor:, user_name: "wube", rule: :view).and_return(Success(user))
       allow(list_recent_maps).to receive(:call).with(user_id: 1).and_return(Success([map_info]))
     end
 

@@ -521,8 +521,12 @@ paths:
                     type: string
         "400":
           description: The body is not valid JSON, or confirm_user_name does not match user_name
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own account
+          description: Not the own account
+        "404":
+          description: The user does not exist or is a system account
         "502":
           description: A cleanup message could not be queued; the account is kept and the request can be repeated
   /api/v1/users/{user_name}/avatar:
@@ -534,8 +538,12 @@ paths:
       responses:
         "204":
           description: Removed (also when there was no avatar)
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own profile
+          description: Not the own profile
+        "404":
+          description: The user does not exist or is a system account
   /api/v1/users/{user_name}/credentials:
     parameters:
       - $ref: "#/components/parameters/UserName"
@@ -560,8 +568,12 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Provider"
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own account
+          description: Not the own account
+        "404":
+          description: The user does not exist or is a system account
   /api/v1/users/{user_name}/credentials/{provider}:
     parameters:
       - $ref: "#/components/parameters/UserName"
@@ -576,10 +588,12 @@ paths:
       responses:
         "204":
           description: Unlinked
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own account
+          description: Not the own account
         "404":
-          description: The provider is not supported
+          description: The user does not exist or is a system account, or the provider is not supported
         "422":
           description: It is the last credential of the account
           content:
@@ -644,8 +658,12 @@ paths:
                     type: [string, "null"]
                   relative_timestamps:
                     type: boolean
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own account
+          description: Not the own account
+        "404":
+          description: The user does not exist or is a system account
     patch:
       operationId: updatePreferences
       summary: Updates the own preferences
@@ -684,8 +702,12 @@ paths:
             The body is not valid JSON or does not match the schema: relative_timestamps is missing or not
             a JSON boolean (the string "true" is rejected too), or timezone or locale is neither a string
             nor null
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own account
+          description: Not the own account
+        "404":
+          description: The user does not exist or is a system account
   /api/v1/users/{user_name}/profile:
     parameters:
       - $ref: "#/components/parameters/UserName"
@@ -709,8 +731,12 @@ paths:
                     type: [string, "null"]
                   avatar_url:
                     type: [string, "null"]
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own profile
+          description: Not the own profile
+        "404":
+          description: The user does not exist or is a system account
     patch:
       operationId: updateProfile
       summary: Updates the own display name and, optionally, the avatar
@@ -752,8 +778,12 @@ paths:
                     type: [string, "null"]
         "400":
           description: The body is not valid JSON (the fields are not validated otherwise)
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own profile
+          description: Not the own profile
+        "404":
+          description: The user does not exist or is a system account
         "422":
           description: The display name or the avatar was rejected; nothing is changed
           content:
@@ -808,8 +838,12 @@ paths:
                     type: string
         "400":
           description: The body is not valid JSON, or the content type is missing or not supported
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own profile
+          description: Not the own profile
+        "404":
+          description: The user does not exist or is a system account
         "429":
           description: The user holds 10 keys that are unexpired and not applied
   /auth/register:

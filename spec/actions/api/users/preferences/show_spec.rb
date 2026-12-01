@@ -2,11 +2,10 @@
 
 RSpec.describe PastaAtlas::Actions::API::Users::Preferences::Show do
   let(:load_preferences) { instance_double(PastaAtlas::Operations::User::Preferences::Load) }
-  let(:verify_ownership) { instance_double(PastaAtlas::Operations::User::VerifyOwnership) }
-  let(:user_resolver) { instance_double(PastaAtlas::Resolvers::UserResolver) }
-  let(:action) { PastaAtlas::Actions::API::Users::Preferences::Show.new(load_preferences:, verify_ownership:, user_resolver:) }
+  let(:authorize_user) { instance_double(PastaAtlas::Operations::User::Authorize) }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver) }
+  let(:action) { PastaAtlas::Actions::API::Users::Preferences::Show.new(load_preferences:, authorize_user:, actor_resolver:) }
 
-  let(:guest) { double("User", id: 0, name: "guest") }
   let(:user) { double("User", id: 1, name: "wube") }
   let(:preference) { double("UserPreference", timezone: "Asia/Tokyo", locale: "ja", relative_timestamps: true) }
 
@@ -14,16 +13,16 @@ RSpec.describe PastaAtlas::Actions::API::Users::Preferences::Show do
     let(:env) { {"rack.session" => {}, :user_name => "wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(nil).and_return(guest)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: guest, user_name: "wube")
-        .and_return(Failure(:forbidden))
+      allow(actor_resolver).to receive(:call).with(nil).and_return(PastaAtlas::Actor::Anonymous[])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::Anonymous[], user_name: "wube", rule: :manage)
+        .and_return(Failure(:unauthorized))
     end
 
-    it "returns 403" do
+    it "returns 401" do
       response = action.call(env)
 
-      expect(response.status).to eq(403)
+      expect(response.status).to eq(401)
       expect(response).to conform_to_openapi("GET /api/v1/users/{user_name}/preferences")
     end
   end
@@ -33,9 +32,9 @@ RSpec.describe PastaAtlas::Actions::API::Users::Preferences::Show do
     let(:env) { {"rack.session" => {"user_id" => 2}, :user_name => "wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(2).and_return(other_user)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: other_user, user_name: "wube")
+      allow(actor_resolver).to receive(:call).with(2).and_return(PastaAtlas::Actor::SignedIn[user_id: other_user.id])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::SignedIn[user_id: other_user.id], user_name: "wube", rule: :manage)
         .and_return(Failure(:forbidden))
     end
 
@@ -51,9 +50,9 @@ RSpec.describe PastaAtlas::Actions::API::Users::Preferences::Show do
     let(:env) { {"rack.session" => {"user_id" => 1}, :user_name => "wube"} }
 
     before do
-      allow(user_resolver).to receive(:call).with(1).and_return(user)
-      allow(verify_ownership).to receive(:call)
-        .with(current_user: user, user_name: "wube")
+      allow(actor_resolver).to receive(:call).with(1).and_return(PastaAtlas::Actor::SignedIn[user_id: user.id])
+      allow(authorize_user).to receive(:call)
+        .with(actor: PastaAtlas::Actor::SignedIn[user_id: user.id], user_name: "wube", rule: :manage)
         .and_return(Success(user))
       allow(load_preferences).to receive(:call)
         .with(user_id: 1)
