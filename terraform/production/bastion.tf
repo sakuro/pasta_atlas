@@ -76,20 +76,10 @@ output "rds_host" {
 
 # Conditional: present only when create_bastion = true
 
-data "aws_ami" "amazon_linux_2023" {
-  count       = var.create_bastion ? 1 : 0
-  most_recent = true
-  owners      = ["amazon"]
-
-  filter {
-    name   = "name"
-    values = ["al2023-ami-*-x86_64"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
+# The standard AMI, which includes the SSM agent; a name filter also matches the minimal AMI, which does not.
+data "aws_ssm_parameter" "amazon_linux_2023_ami" {
+  count = var.create_bastion ? 1 : 0
+  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "rds_from_bastion" {
@@ -103,8 +93,8 @@ resource "aws_vpc_security_group_ingress_rule" "rds_from_bastion" {
 
 resource "aws_instance" "bastion" {
   count                       = var.create_bastion ? 1 : 0
-  ami                         = data.aws_ami.amazon_linux_2023[0].id
-  instance_type               = "t3.nano"
+  ami                         = data.aws_ssm_parameter.amazon_linux_2023_ami[0].insecure_value
+  instance_type               = "t3.micro" # dnf runs out of memory on t3.nano (512 MiB)
   subnet_id                   = tolist(data.aws_subnets.default.ids)[0]
   iam_instance_profile        = aws_iam_instance_profile.bastion.name
   vpc_security_group_ids      = [aws_security_group.bastion.id]
