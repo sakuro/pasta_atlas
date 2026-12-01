@@ -10,6 +10,32 @@ RSpec.describe PastaAtlas::Actions::API::Auth::Current do
     PastaAtlas::Actions::API::Auth::Current.new(actor_resolver:, find_user:, load_profile:, load_preferences:)
   end
 
+  describe "the OmniAuth token" do
+    let(:env) { {"rack.session" => {}} }
+
+    it "is the token of the session, which the sign-in and linking forms post" do
+      response = action.call(env)
+
+      token = JSON.parse(response.body.join)["omniauth_token"]
+      sign_in = Rack::MockRequest.env_for("/auth/github", method: "POST", params: {authenticity_token: token})
+      # A Rack session reads string and symbol keys alike; the plain Hash standing in for it here does not.
+      session = env["rack.session"].transform_keys(&:to_sym)
+      expect { OmniAuth::AuthenticityTokenProtection.call(sign_in.merge("rack.session" => session)) }.not_to raise_error
+    end
+
+    it "is answered to a signed-in user too" do
+      allow(actor_resolver).to receive(:call).and_return(PastaAtlas::Actor::SignedIn[user_id: 42])
+      allow(find_user).to receive(:call).with(user_id: 42).and_return(Success(double("User", name: "wube")))
+      allow(load_profile).to receive(:call).and_return(Success({display_name: nil, avatar_url: nil}))
+      allow(load_preferences).to receive(:call).and_return(Success(double("UserPreference", locale: nil, timezone: nil, relative_timestamps: false)))
+
+      response = action.call({"rack.session" => {"user_id" => 42}})
+
+      expect(JSON.parse(response.body.join)["omniauth_token"]).to be_a(String)
+      expect(response).to conform_to_openapi("GET /api/v1/auth/current")
+    end
+  end
+
   context "when no user is in session" do
     it "returns 200 with null user and default preferences" do
       response = action.call({})

@@ -59,7 +59,6 @@ export const AppLayout = (props: RouteSectionProps) => {
                 userPath={user() ? `/@${user()!.name}` : ""}
                 logoutPath="/auth/session"
                 csrfToken={document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? ""}
-                omniauthToken={document.querySelector<HTMLMetaElement>('meta[name="omniauth-token"]')?.content ?? ""}
               />
             </Show>
           </div>

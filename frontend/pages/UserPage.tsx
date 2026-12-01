@@ -31,9 +31,6 @@ const OWNER_TABS: TabDef[] = [
 ];
 const VISITOR_TABS: TabDef[] = [MAPS_TAB];
 
-const omniauthToken = (): string =>
-  document.querySelector<HTMLMetaElement>('meta[name="omniauth-token"]')?.content ?? "";
-
 export const UserPage = () => {
   const params = useParams();
   const userName = () => (params.at_user_name ?? "").slice(1);
@@ -155,7 +152,6 @@ export const UserPage = () => {
                   <Show when={isOwner() && activeTab() === "tab-credentials"}>
                     <UserCredentialsTab
                       userName={u.name}
-                      omniauthToken={omniauthToken()}
                       active={() => activeTab() === "tab-credentials"}
                       onSuccess={() => showToast("credential-disconnected")}
                       onError={(key) => showToast(key, "danger")}
