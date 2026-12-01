@@ -58,6 +58,14 @@ RSpec.describe PastaAtlas::Operations::Maps::UpdateName do
       end
     end
 
+    context "when the name is only whitespace" do
+      it "returns Failure([:invalid, message])" do
+        result = operation.call(ulid: "01MAP1", display_name: " 　", actor: owner)
+
+        expect(result.failure).to eq([:invalid, "error-map-name-blank"])
+      end
+    end
+
     context "when the name exceeds 30 grapheme clusters" do
       it "returns Failure([:invalid, message])" do
         result = operation.call(ulid: "01MAP1", display_name: "あ" * 31, actor: owner)
@@ -81,6 +89,12 @@ RSpec.describe PastaAtlas::Operations::Maps::UpdateName do
         result = operation.call(ulid: "01MAP1", display_name: "New Name", actor: owner)
 
         expect(result.value!).to eq(renamed_map)
+        expect(map_repo).to have_received(:update_display_name).with(id: 10, display_name: "New Name")
+      end
+
+      it "stores the name without the whitespace at its edges" do
+        operation.call(ulid: "01MAP1", display_name: "　New Name ", actor: owner)
+
         expect(map_repo).to have_received(:update_display_name).with(id: 10, display_name: "New Name")
       end
     end

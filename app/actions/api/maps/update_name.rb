@@ -10,7 +10,7 @@ module PastaAtlas
           def handle(request, response)
             result = update_map_name.call(
               ulid: request.params[:ulid],
-              display_name: request.params[:display_name].to_s.strip,
+              display_name: request.params[:display_name].to_s,
               actor: current_actor(request)
             )
             case result

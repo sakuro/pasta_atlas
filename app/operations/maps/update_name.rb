@@ -6,13 +6,10 @@ module PastaAtlas
       class UpdateName < PastaAtlas::Operation
         include Deps["repos.map_repo"]
 
-        MAP_NAME_MAX_GRAPHEME_CLUSTERS = 30
-        private_constant :MAP_NAME_MAX_GRAPHEME_CLUSTERS
-
         def call(ulid:, display_name:, actor:)
           map = step find_map(ulid)
           step Policies::MapPolicy.new(actor, map).authorize(:rename)
-          step validate_display_name(display_name)
+          display_name = step validate_display_name(display_name)
           rename(map.id, display_name)
         end
 
@@ -22,11 +19,8 @@ module PastaAtlas
         end
 
         private def validate_display_name(display_name)
-          return Failure([:invalid, "error-map-name-blank"]) if display_name.empty?
-          return Failure([:invalid, "error-map-name-too-long"]) if grapheme_clusters_exceed?(display_name, MAP_NAME_MAX_GRAPHEME_CLUSTERS)
-          return Failure([:invalid, "error-map-name-invalid-chars"]) if display_name.match?(DISALLOWED_CHARS)
-
-          Success()
+          result = TextRules::MAP_NAME.validate(display_name)
+          result.error ? Failure([:invalid, result.error]) : Success(result.normalized)
         end
 
         private def rename(id, display_name)

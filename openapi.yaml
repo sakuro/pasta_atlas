@@ -166,8 +166,8 @@ paths:
               properties:
                 display_name:
                   description: >-
-                    Leading and trailing whitespace is stripped; must not be empty; at most 30 grapheme
-                    clusters; the same character rule as the profile display name.
+                    Unicode whitespace at the edges is removed; must not be empty then; at most 30
+                    grapheme clusters; the same character rule as the profile display name.
                   type: string
       responses:
         "200":

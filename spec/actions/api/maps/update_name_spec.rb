@@ -11,7 +11,7 @@ RSpec.describe PastaAtlas::Actions::API::Maps::UpdateName do
   context "when the map is renamed" do
     before do
       allow(update_map_name).to receive(:call)
-        .with(ulid: "01MAP", display_name: "renamed", actor:)
+        .with(ulid: "01MAP", display_name: "  renamed  ", actor:)
         .and_return(Success(double("Map", display_name: "renamed")))
     end
 
