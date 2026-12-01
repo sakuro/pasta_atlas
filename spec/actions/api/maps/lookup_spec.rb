@@ -2,49 +2,38 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::Lookup do
   let(:find_map) { instance_double(PastaAtlas::Operations::Maps::FindByMapshotId) }
-  let(:guest) { double("User", id: 99) }
-  let(:action) { PastaAtlas::Actions::API::Maps::Lookup.new(find_map:, guest:) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Maps::Lookup.new(actor_resolver:, find_map:) }
 
-  let(:session) { {"rack.session" => {"user_id" => 1}} }
-  let(:action_params) { {mapshot_map_id: "ae8ec3ab"} }
+  let(:request_env) { {"rack.session" => {"user_id" => 1}, :mapshot_map_id => "ae8ec3ab"} }
 
   context "when the map is found" do
-    let(:map) { double("Map", display_name: "My Custom Map") }
-
     before do
-      allow(find_map).to receive(:call).and_return(Success(map))
+      allow(find_map).to receive(:call)
+        .with(actor:, mapshot_map_id: "ae8ec3ab")
+        .and_return(Success(double("Map", display_name: "My Custom Map")))
     end
 
     it "returns 200 with the display name of the map" do
-      response = action.call(session.merge(action_params))
+      response = action.call(request_env)
 
       expect(response.status).to eq(200)
-      body = JSON.parse(response.body.join)
-      expect(body).to include("display_name" => "My Custom Map")
+      expect(JSON.parse(response.body.join)).to include("display_name" => "My Custom Map")
       expect(response).to conform_to_openapi("GET /api/v1/maps/lookup")
     end
   end
 
-  context "when the map is not found" do
-    before { allow(find_map).to receive(:call).and_return(Failure(:not_found)) }
+  {unauthorized: 401, not_found: 404}.each do |failure, status|
+    context "when the operation fails with #{failure.inspect}" do
+      before { allow(find_map).to receive(:call).and_return(Failure(failure)) }
 
-    it "returns 404" do
-      response = action.call(session.merge(action_params))
+      it "returns #{status}" do
+        response = action.call(request_env)
 
-      expect(response.status).to eq(404)
-      expect(response).to conform_to_openapi("GET /api/v1/maps/lookup")
-    end
-  end
-
-  context "when no session" do
-    before do
-      allow(find_map).to receive(:call).and_return(Failure(:not_found))
-    end
-
-    it "uses the guest user" do
-      action.call({"rack.session" => {}}.merge(action_params))
-
-      expect(find_map).to have_received(:call).with(hash_including(user_id: 99))
+        expect(response.status).to eq(status)
+        expect(response).to conform_to_openapi("GET /api/v1/maps/lookup")
+      end
     end
   end
 end

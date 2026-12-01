@@ -104,7 +104,7 @@ paths:
   /api/v1/maps/lookup:
     get:
       operationId: lookupMap
-      summary: Finds a map of the current user (guest or logged in) by its mapshot map id
+      summary: Finds a map of the current user by its mapshot map id, before an upload
       parameters:
         - name: mapshot_map_id
           in: query
@@ -123,6 +123,8 @@ paths:
                 properties:
                   display_name:
                     type: string
+        "401":
+          description: Not signed in
         "404":
           description: No map for this user and mapshot map id
   /api/v1/maps/{ulid}:
@@ -174,8 +176,10 @@ paths:
                     type: string
         "400":
           description: The body is not valid JSON
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own map
+          description: Not the own map
         "404":
           description: The map does not exist
         "422":
@@ -198,8 +202,10 @@ paths:
               schema:
                 type: string
                 const: /
+        "401":
+          description: Not signed in
         "403":
-          description: Guest, or not the own map
+          description: Not the own map
         "404":
           description: The map does not exist
   /api/v1/pages/{slug}:

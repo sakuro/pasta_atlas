@@ -185,6 +185,10 @@ export type LookupMapData = {
 
 export type LookupMapErrors = {
   /**
+   * Not signed in
+   */
+  401: unknown;
+  /**
    * No map for this user and mapshot map id
    */
   404: unknown;
@@ -246,7 +250,11 @@ export type UpdateMapNameErrors = {
    */
   400: unknown;
   /**
-   * Guest, or not the own map
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own map
    */
   403: unknown;
   /**
@@ -283,7 +291,11 @@ export type RequestMapDeletionData = {
 
 export type RequestMapDeletionErrors = {
   /**
-   * Guest, or not the own map
+   * Not signed in
+   */
+  401: unknown;
+  /**
+   * Not the own map
    */
   403: unknown;
   /**
