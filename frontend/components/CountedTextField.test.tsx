@@ -117,4 +117,52 @@ describe("CountedTextField", () => {
 
     expect(container.querySelector(".help.is-danger")?.classList.contains("is-floating")).toBe(false);
   });
+
+  it("marks the input invalid and describes it by the error", () => {
+    const container = mount("bad\tname", MAP_NAME_RULE, "edit-display-name-help");
+    const input = container.querySelector("input")!;
+    const error = container.querySelector<HTMLElement>(".help.is-danger")!;
+
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.classList.contains("is-danger")).toBe(true);
+    expect(error.id).not.toBe("");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
+  });
+
+  it("describes a valid input by the help", () => {
+    const container = mount("Nauvis", MAP_NAME_RULE, "edit-display-name-help");
+    const input = container.querySelector("input")!;
+    const help = container.querySelector<HTMLElement>('[data-l10n-id="edit-display-name-help"]')!;
+
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+    expect(input.classList.contains("is-danger")).toBe(false);
+    expect(input.getAttribute("aria-describedby")).toBe(help.id);
+  });
+
+  it("does not mark a blank input invalid", () => {
+    const container = mount("", MAP_NAME_RULE);
+    const input = container.querySelector("input")!;
+
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+    expect(input.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("gives each field its own description id", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    dispose = render(
+      () => (
+        <>
+          <CountedTextField rule={MAP_NAME_RULE} value="a" onInput={() => undefined} help="edit-display-name-help" />
+          <CountedTextField rule={MAP_NAME_RULE} value="b" onInput={() => undefined} help="edit-display-name-help" />
+        </>
+      ),
+      container
+    );
+    const [first, second] = [...container.querySelectorAll("input")].map((input) =>
+      input.getAttribute("aria-describedby")
+    );
+
+    expect(first).not.toBe(second);
+  });
 });
