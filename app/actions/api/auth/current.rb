@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "rack/protection"
+
 module PastaAtlas
   module Actions
     module API
@@ -29,7 +31,8 @@ module PastaAtlas
                 locale: preference.locale,
                 timezone: preference.timezone,
                 relative_timestamps: preference.relative_timestamps
-              }
+              },
+              omniauth_token: omniauth_token(request)
             })
           rescue ROM::TupleCountMismatchError
             answer_signed_out(request, response)
@@ -40,8 +43,17 @@ module PastaAtlas
           private def answer_signed_out(request, response)
             # Session#delete passes the key on as it is, unlike Session#[], and the session is keyed by strings.
             request.session.delete("user_id") if request.session[:user_id]
-            json_response(response, {user: nil, preferences: {locale: nil, timezone: nil, relative_timestamps: false}})
+            json_response(response, {
+              user: nil,
+              preferences: {locale: nil, timezone: nil, relative_timestamps: false},
+              omniauth_token: omniauth_token(request)
+            })
           end
+
+          # The sign-in and linking forms post this token to OmniAuth. A page keeps the token it was
+          # rendered with, which no longer matches once the session changes, so the forms take a fresh
+          # one from here right before they are sent.
+          private def omniauth_token(request) = ::Rack::Protection::AuthenticityToken.token(request.session)
         end
       end
     end

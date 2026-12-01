@@ -24,6 +24,8 @@ export const AuthProvider: ParentComponent = (props) => {
   const signedOutAuth: GetCurrentAuthResponse = {
     user: null,
     preferences: { locale: null, timezone: "UTC", relative_timestamps: false },
+    // Not read from here: the sign-in forms fetch a fresh token when they are sent (lib/omniauth.ts).
+    omniauth_token: "",
   };
 
   // A writable memo so updateCurrentUser can patch the fetched value locally.

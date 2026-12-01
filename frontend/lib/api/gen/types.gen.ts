@@ -121,6 +121,10 @@ export type GetCurrentAuthResponses = {
       timezone: string | null;
       relative_timestamps: boolean;
     };
+    /**
+     * The authenticity token the OmniAuth sign-in and linking forms post. It belongs to the session, so a page that outlives its session must take a fresh one from here.
+     */
+    omniauth_token: string;
   };
 };
 
