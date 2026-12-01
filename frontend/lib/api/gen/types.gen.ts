@@ -19,10 +19,7 @@ export type PresignedPost = {
 export type MapSummary = {
   ulid: string;
   display_name: string;
-  /**
-   * The name of the author, or null when the author has no public page
-   */
-  user_name: string | null;
+  user_name: string;
   author_display_name: string;
   author_avatar_url: string | null;
   /**
@@ -42,7 +39,7 @@ export type MapSummary = {
 export type MapDetail = {
   ulid: string;
   display_name: string;
-  owner: Author;
+  owner: UserInfo;
   /**
    * The same as MapSummary.updated_at
    */
@@ -58,15 +55,6 @@ export type MapDetail = {
     rename: boolean;
     delete: boolean;
   };
-};
-
-export type Author = {
-  /**
-   * null when the author has no public page
-   */
-  name: string | null;
-  display_name: string;
-  avatar_url: string | null;
 };
 
 export type Generation = {

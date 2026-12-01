@@ -22,9 +22,7 @@ module PastaAtlas
           step check_has_generations(generations)
           cloudfront_base_url = settings.cloudfront_base_url
           avatar_url = profile.avatar_s3_key ? "#{cloudfront_base_url}/#{profile.avatar_s3_key}" : nil
-          # An owner without a public page keeps a display name but no name to link to.
-          name = Policies::UserPolicy.new(actor, user).allowed?(:view) ? user.name : nil
-          owner = Values::UserInfo[name:, display_name: profile.display_name || user.name, avatar_url:]
+          owner = Values::UserInfo[name: user.name, display_name: profile.display_name || user.name, avatar_url:]
           generation_list = generations.map {|g| {ulid: g.ulid, tick: g.tick, metadata_url: g.metadata_url(cloudfront_base_url)} }
           # As in the map lists, the generation shown first is the one with the highest tick (generations
           # are sorted by tick), while updated_at is when the last upload completed.

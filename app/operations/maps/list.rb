@@ -9,7 +9,7 @@ module PastaAtlas
         PER_PAGE = 20
         private_constant :PER_PAGE
 
-        def call(actor:, page: 1)
+        def call(page: 1)
           maps = map_repo.list_with_complete_generation(page:, per_page: PER_PAGE)
           total = map_repo.count_with_complete_generation
 
@@ -31,9 +31,7 @@ module PastaAtlas
             user = users_by_id[m.user_id]
             profile = profiles_by_user_id[m.user_id]
             avatar_url = profile.avatar_s3_key ? "#{settings.cloudfront_base_url}/#{profile.avatar_s3_key}" : nil
-            # An author without a public page keeps a display name but no name to link to.
-            name = Policies::UserPolicy.new(actor, user).allowed?(:view) ? user.name : nil
-            user_info = Values::UserInfo[name:, display_name: profile.display_name || user.name, avatar_url:]
+            user_info = Values::UserInfo[name: user.name, display_name: profile.display_name || user.name, avatar_url:]
 
             thumbnail_url = g.thumbnail_url(settings.cloudfront_base_url)
             metadata_url = g.metadata_url(settings.cloudfront_base_url)

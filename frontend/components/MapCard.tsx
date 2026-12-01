@@ -1,4 +1,3 @@
-import { Show } from "solid-js";
 import type { MapSummary } from "../lib/api/client";
 import { Avatar } from "./Avatar";
 import { FormattedDateTime } from "./FormattedDateTime";
@@ -7,8 +6,7 @@ import { ShareButtons } from "./ShareButtons";
 
 export const MapCard = (props: { map: MapSummary }) => {
   const mapHref = () => `/maps/${props.map.ulid}`;
-  // An author without a public page has no name to link to.
-  const userHref = () => (props.map.user_name === null ? undefined : `/@${props.map.user_name}`);
+  const userHref = () => `/@${props.map.user_name}`;
 
   return (
     <div class="card">
@@ -22,22 +20,16 @@ export const MapCard = (props: { map: MapSummary }) => {
       <div class="card-content">
         <div class="media">
           <div class="media-left">
-            <Show when={userHref()} keyed fallback={<Avatar url={props.map.author_avatar_url} size={32} />}>
-              {(href) => (
-                <a href={href}>
-                  <Avatar url={props.map.author_avatar_url} size={32} />
-                </a>
-              )}
-            </Show>
+            <a href={userHref()}>
+              <Avatar url={props.map.author_avatar_url} size={32} />
+            </a>
           </div>
           <div class="media-content">
             <p class="title is-6">
               <a href={mapHref()}>{props.map.display_name}</a>
             </p>
             <p class="subtitle is-7">
-              <Show when={userHref()} keyed fallback={props.map.author_display_name}>
-                {(href) => <a href={href}>{props.map.author_display_name}</a>}
-              </Show>
+              <a href={userHref()}>{props.map.author_display_name}</a>
             </p>
             <p class="is-size-7 has-text-grey">
               <FormattedDateTime dateTime={props.map.updated_at} />

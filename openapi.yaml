@@ -971,8 +971,7 @@ components:
         display_name:
           type: string
         user_name:
-          description: The name of the author, or null when the author has no public page
-          type: [string, "null"]
+          type: string
         author_display_name:
           type: string
         author_avatar_url:
@@ -999,7 +998,7 @@ components:
         display_name:
           type: string
         owner:
-          $ref: "#/components/schemas/Author"
+          $ref: "#/components/schemas/UserInfo"
         updated_at:
           description: The same as MapSummary.updated_at
           type: string
@@ -1019,18 +1018,6 @@ components:
               type: boolean
             delete:
               type: boolean
-    Author:
-      type: object
-      additionalProperties: false
-      required: [name, display_name, avatar_url]
-      properties:
-        name:
-          description: null when the author has no public page
-          type: [string, "null"]
-        display_name:
-          type: string
-        avatar_url:
-          type: [string, "null"]
     Generation:
       type: object
       additionalProperties: false

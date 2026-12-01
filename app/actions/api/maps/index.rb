@@ -9,7 +9,7 @@ module PastaAtlas
 
           def handle(request, response)
             page = [Integer(request.params[:page] || 1, exception: false) || 1, 1].max
-            case list_maps.call(page:, actor: current_actor(request))
+            case list_maps.call(page:)
             in Success(payload)
               json_response(response, serialize(payload))
             end

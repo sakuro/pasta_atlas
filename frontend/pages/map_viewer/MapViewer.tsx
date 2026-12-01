@@ -16,7 +16,7 @@ import { notifySessionEnded } from "../../lib/session-events";
 interface MapViewerProps {
   ulid: string;
   displayName: string;
-  authorName: string | null;
+  authorName: string;
   authorDisplayName: string;
   authorAvatarUrl: string | null;
   updatedAt: string;
@@ -110,27 +110,14 @@ export const MapViewer = (props: MapViewerProps) => {
             document.title = document.title.replace(prev, next);
           }}
         />
-        <Show
-          when={props.authorName}
-          keyed
-          fallback={
-            <span class="is-flex is-align-items-center" style={{ "flex-shrink": 0, gap: "0.4rem" }}>
-              <Avatar url={props.authorAvatarUrl} size={24} />
-              <span class="is-size-7">{props.authorDisplayName}</span>
-            </span>
-          }
+        <a
+          href={`/@${props.authorName}`}
+          class="is-flex is-align-items-center"
+          style={{ "flex-shrink": 0, gap: "0.4rem" }}
         >
-          {(authorName) => (
-            <a
-              href={`/@${authorName}`}
-              class="is-flex is-align-items-center"
-              style={{ "flex-shrink": 0, gap: "0.4rem" }}
-            >
-              <Avatar url={props.authorAvatarUrl} size={24} />
-              <span class="is-size-7">{props.authorDisplayName}</span>
-            </a>
-          )}
-        </Show>
+          <Avatar url={props.authorAvatarUrl} size={24} />
+          <span class="is-size-7">{props.authorDisplayName}</span>
+        </a>
         <span class="is-size-7 has-text-grey" style={{ "flex-shrink": 0 }}>
           <FormattedDateTime dateTime={props.updatedAt} />
         </span>

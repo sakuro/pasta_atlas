@@ -29,7 +29,6 @@ export {
   verifyUploadBatch,
 } from "./sdk.gen";
 export type {
-  Author,
   ClientOptions,
   CompleteUploadData,
   CompleteUploadErrors,

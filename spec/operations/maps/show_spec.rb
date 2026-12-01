@@ -9,7 +9,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
   let(:operation) { PastaAtlas::Operations::Maps::Show.new(map_repo:, user_repo:, user_profile_repo:, generation_repo:, settings:) }
 
   let(:map) { double("Map", id: 1, ulid: "01MAP1", display_name: "Test Map", user_id: 1) }
-  let(:user) { double("User", id: 1, name: "alice", public_profile?: true) }
+  let(:user) { double("User", id: 1, name: "alice") }
   let(:actor) { PastaAtlas::Actor::Anonymous[] }
   let(:profile) { double("UserProfile", display_name: "Alice", avatar_s3_key: nil) }
   let(:completed_at) { Time.now }
@@ -49,12 +49,6 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
         owner = PastaAtlas::Actor::SignedIn[user_id: 1]
 
         expect(operation.call(ulid: "01MAP1", actor: owner).value![:permissions]).to eq({rename: true, delete: true})
-      end
-
-      it "leaves out the name of an owner without a public profile" do
-        allow(user).to receive(:public_profile?).and_return(false)
-
-        expect(operation.call(ulid: "01MAP1", actor:).value![:owner].name).to be_nil
       end
 
       context "when an older save was uploaded after a newer one" do
