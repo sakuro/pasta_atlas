@@ -23,7 +23,7 @@ module PastaAtlas
           user_id = step Policies::MapPolicy.authorize_upload(actor)
           user = user_repo.find_by_id!(user_id)
           step validate_total_image_count(total_image_count)
-          display_name = step validate_display_name(display_name)
+          display_name = step TextRules::MAP_NAME.validate(display_name)
 
           map = step find_or_create_map.call(
             user_id: user.id,
@@ -44,11 +44,6 @@ module PastaAtlas
 
         private def validate_total_image_count(total_image_count)
           total_image_count <= settings.max_upload_image_count ? Success() : Failure([:invalid, "error-too-many-images"])
-        end
-
-        private def validate_display_name(display_name)
-          result = TextRules::MAP_NAME.validate(display_name)
-          result.error ? Failure([:invalid, result.error]) : Success(result.normalized)
         end
 
         private def within_transaction(map:, user:, mapshot_map_id:, mapshot_unique_id:, tick:, metadata:, total_image_count:)

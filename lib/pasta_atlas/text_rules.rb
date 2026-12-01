@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "dry/monads"
+
 module PastaAtlas
   # How the names users type are normalized and validated. frontend/lib/text-rules.ts implements the
   # same rules, and spec/fixtures/text_rules.json holds the cases both are tested against.
@@ -18,15 +20,22 @@ module PastaAtlas
     public_constant :Rule
 
     # The error is a message id of the translations, or nil.
-    Result = Data.define(:normalized, :count, :error)
-    public_constant :Result
+    Validation = Data.define(:normalized, :count, :error)
+    public_constant :Validation
+
+    class Validation
+      include Dry::Monads[:result]
+
+      # Lets an operation pass the validation to Dry::Operation#step, which calls to_result.
+      def to_result = error ? Failure([:invalid, error]) : Success(normalized)
+    end
 
     class Rule
       def validate(value)
         stripped = value.gsub(strip_pattern, "")
         normalized = stripped.match?(VISIBLE_CHAR) ? stripped : ""
         count = normalized.scan(/\X/).size
-        Result[normalized:, count:, error: error_for(normalized, count)]
+        Validation[normalized:, count:, error: error_for(normalized, count)]
       end
 
       private def error_for(normalized, count)

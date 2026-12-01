@@ -12,17 +12,12 @@ module PastaAtlas
           ]
 
           def call(user:, display_name:, avatar_s3_key:)
-            display_name = step validate_display_name(display_name)
+            display_name = step TextRules::DISPLAY_NAME.validate(display_name)
             # Verified before anything is written, so that a rejected avatar does not leave the display name changed.
             step verify_avatar(user, avatar_s3_key)
             user_profile_repo.update_profile(user.id, display_name: display_name.empty? ? nil : display_name)
             replace_avatar(user, avatar_s3_key) unless avatar_s3_key.empty?
             user
-          end
-
-          private def validate_display_name(name)
-            result = TextRules::DISPLAY_NAME.validate(name)
-            result.error ? Failure([:invalid, result.error]) : Success(result.normalized)
           end
 
           private def verify_avatar(user, s3_key)

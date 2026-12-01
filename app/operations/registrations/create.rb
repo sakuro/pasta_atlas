@@ -16,7 +16,8 @@ module PastaAtlas
         ]
 
         def call(name:, timezone:, provider:, uid:, avatar_url:)
-          name = step validate_name(name)
+          name = step TextRules::NAME.validate(name)
+          step check_reserved(name)
           step check_availability(name)
           tz = resolve_timezone(timezone)
           user = step register(name:, tz:, provider:, uid:)
@@ -24,13 +25,7 @@ module PastaAtlas
           user
         end
 
-        private def validate_name(name)
-          result = TextRules::NAME.validate(name)
-          return Failure([:invalid, result.error]) if result.error
-          return Failure([:invalid, "error-username-reserved"]) if system_user_names.include?(result.normalized)
-
-          Success(result.normalized)
-        end
+        private def check_reserved(name) = system_user_names.include?(name) ? Failure([:invalid, "error-username-reserved"]) : Success()
 
         private def check_availability(name)
           user_repo.find_by_name(name) ? Failure([:invalid, "error-username-taken"]) : Success()

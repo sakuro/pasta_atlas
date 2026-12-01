@@ -19,4 +19,14 @@ RSpec.describe PastaAtlas::TextRules do
       expect(result).to have_attributes(normalized: c["normalized"], count: c["count"], error: c["error"])
     end
   end
+
+  describe "Validation#to_result" do
+    it "is Success with the normalized value when there is no error" do
+      expect(PastaAtlas::TextRules::MAP_NAME.validate(" Nauvis ").to_result).to eq(Dry::Monads::Success("Nauvis"))
+    end
+
+    it "is Failure with :invalid and the message id when there is an error" do
+      expect(PastaAtlas::TextRules::MAP_NAME.validate("").to_result).to eq(Dry::Monads::Failure([:invalid, "error-map-name-blank"]))
+    end
+  end
 end
