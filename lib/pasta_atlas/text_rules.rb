@@ -59,8 +59,8 @@ module PastaAtlas
     ASCII_WHITESPACE_AT_EDGES = /\A[\t\n\v\f\r ]+|[\t\n\v\f\r ]+\z/
     private_constant :ASCII_WHITESPACE_AT_EDGES
 
-    WHITE_SPACE_AT_EDGES = /\A\p{White_Space}+|\p{White_Space}+\z/
-    private_constant :WHITE_SPACE_AT_EDGES
+    UNICODE_WHITESPACE_AT_EDGES = /\A\p{White_Space}+|\p{White_Space}+\z/
+    private_constant :UNICODE_WHITESPACE_AT_EDGES
 
     # A value with only whitespace, default ignorable characters (such as ZWNJ, variation selectors or
     # Hangul fillers) and combining marks looks empty, so it is treated as empty.
@@ -98,7 +98,7 @@ module PastaAtlas
     # An empty display_name is stored as nil, and the name is shown in its place.
     DISPLAY_NAME = Rule[
       limit: 30,
-      strip_pattern: WHITE_SPACE_AT_EDGES,
+      strip_pattern: UNICODE_WHITESPACE_AT_EDGES,
       required_pattern: nil,
       disallowed_pattern: DISALLOWED_CHARS,
       blank_error: nil,
@@ -109,7 +109,7 @@ module PastaAtlas
 
     MAP_NAME = Rule[
       limit: 30,
-      strip_pattern: WHITE_SPACE_AT_EDGES,
+      strip_pattern: UNICODE_WHITESPACE_AT_EDGES,
       required_pattern: nil,
       disallowed_pattern: DISALLOWED_CHARS,
       blank_error: "error-map-name-blank",

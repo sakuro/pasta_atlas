@@ -53,7 +53,7 @@ export const validate = (rule: TextRule, value: string): TextValidation => {
 };
 
 const ASCII_WHITESPACE = /[\t\n\v\f\r ]/;
-const WHITE_SPACE = /\p{White_Space}/u;
+const UNICODE_WHITESPACE = /\p{White_Space}/u;
 // A value with only whitespace, default ignorable characters (such as ZWNJ, variation selectors or Hangul
 // fillers) and combining marks looks empty, so it is treated as empty.
 const VISIBLE_CHAR = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}\p{M}]/u;
@@ -78,7 +78,7 @@ export const NAME_RULE: TextRule = {
 // An empty display_name is stored as nil, and the name is shown in its place.
 export const DISPLAY_NAME_RULE: TextRule = {
   limit: 30,
-  whitespace: WHITE_SPACE,
+  whitespace: UNICODE_WHITESPACE,
   requiredPattern: null,
   disallowedPattern: DISALLOWED_CHARS,
   blankError: null,
@@ -88,7 +88,7 @@ export const DISPLAY_NAME_RULE: TextRule = {
 
 export const MAP_NAME_RULE: TextRule = {
   limit: 30,
-  whitespace: WHITE_SPACE,
+  whitespace: UNICODE_WHITESPACE,
   requiredPattern: null,
   disallowedPattern: DISALLOWED_CHARS,
   blankError: "error-map-name-blank",
