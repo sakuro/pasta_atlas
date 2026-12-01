@@ -10,12 +10,9 @@ type Props = {
   userPath: string;
   logoutPath: string;
   csrfToken: string;
-  omniauthToken: string;
 };
 
-type UserMenuProps = Omit<Props, "omniauthToken">;
-
-const UserMenu = (props: UserMenuProps) => {
+const UserMenu = (props: Props) => {
   const [isOpen, setIsOpen] = createSignal(false);
   let containerRef: HTMLDivElement | undefined;
 
@@ -91,7 +88,7 @@ const UserMenu = (props: UserMenuProps) => {
   );
 };
 
-const LoginMenu = (props: { omniauthToken: string }) => (
+const LoginMenu = () => (
   <div class="navbar-item has-dropdown is-hoverable">
     <a class="navbar-link">
       <span class="icon">
@@ -101,7 +98,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
     </a>
     <div class="navbar-dropdown is-right">
       <form action="/auth/discord" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
-        <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
+        <input type="hidden" name="authenticity_token" />
         <button class="navbar-item" type="submit">
           <span class="icon">
             <i class="fa-brands fa-discord" />
@@ -111,7 +108,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
       </form>
       <hr class="navbar-divider" />
       <form action="/auth/github" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
-        <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
+        <input type="hidden" name="authenticity_token" />
         <button class="navbar-item" type="submit">
           <span class="icon">
             <i class="fa-brands fa-github" />
@@ -121,7 +118,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
       </form>
       <hr class="navbar-divider" />
       <form action="/auth/steam" method="post" onSubmit={(e) => void submitWithFreshToken(e)}>
-        <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
+        <input type="hidden" name="authenticity_token" />
         <button class="navbar-item" type="submit">
           <span class="icon">
             <i class="fa-brands fa-steam" />
@@ -134,7 +131,7 @@ const LoginMenu = (props: { omniauthToken: string }) => (
 );
 
 export const NavAuthMenu = (props: Props) => (
-  <Show when={props.userName} fallback={<LoginMenu omniauthToken={props.omniauthToken} />}>
+  <Show when={props.userName} fallback={<LoginMenu />}>
     <UserMenu
       userName={props.userName}
       displayName={props.displayName}

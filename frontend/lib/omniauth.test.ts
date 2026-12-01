@@ -5,7 +5,7 @@ const buildForm = (): HTMLFormElement => {
   const form = document.createElement("form");
   form.action = "/auth/github";
   form.method = "post";
-  form.innerHTML = '<input type="hidden" name="authenticity_token" value="token-of-the-page">';
+  form.innerHTML = '<input type="hidden" name="authenticity_token">';
   document.body.append(form);
   return form;
 };
@@ -46,7 +46,7 @@ describe("submitWithFreshToken", () => {
     expect(submit).toHaveBeenCalledOnce();
   });
 
-  it("sends the form with the token it has when no fresh one can be fetched", async () => {
+  it("sends the form without a token when none can be fetched", async () => {
     vi.stubGlobal("fetch", async () => {
       throw new TypeError("Failed to fetch");
     });
@@ -55,7 +55,7 @@ describe("submitWithFreshToken", () => {
 
     await submitWithFreshToken(submitEvent(form));
 
-    expect(form.querySelector<HTMLInputElement>("input")?.value).toBe("token-of-the-page");
+    expect(form.querySelector<HTMLInputElement>("input")?.value).toBe("");
     expect(submit).toHaveBeenCalledOnce();
   });
 });

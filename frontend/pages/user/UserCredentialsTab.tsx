@@ -7,7 +7,6 @@ import { ErrorNotification } from "../../components/ErrorNotification";
 
 export const UserCredentialsTab = (props: {
   userName: string;
-  omniauthToken: string;
   active: () => boolean;
   onSuccess?: () => void;
   onError?: (msgKey: string) => void;
@@ -61,7 +60,7 @@ export const UserCredentialsTab = (props: {
                                   method="post"
                                   onSubmit={(e) => void submitWithFreshToken(e)}
                                 >
-                                  <input type="hidden" name="authenticity_token" value={props.omniauthToken} />
+                                  <input type="hidden" name="authenticity_token" />
                                   <button class="button" type="submit">
                                     <span class="icon">
                                       <i class={`fa-brands fa-${provider}`} />
