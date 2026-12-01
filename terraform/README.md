@@ -27,6 +27,7 @@ terraform/
 | `iam.tf` | Lambda execution role and policies |
 | `ci_role.tf` | GitHub Actions OIDC role and its policies |
 | `alarms.tf` | SNS topics and CloudWatch alarms (Lambda, SQS, RDS, NAT and CloudFront) |
+| `dashboard.tf` | CloudWatch dashboard |
 | `ssm.tf` | SSM parameters (secrets) |
 | `scheduler.tf` | EventBridge Scheduler schedules for the stale upload, orphaned avatar and orphaned map cleanups, and their role |
 | `sqs.tf` | SQS queue for S3 cleanup and its dead-letter queue |
