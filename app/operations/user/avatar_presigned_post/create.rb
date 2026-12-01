@@ -10,17 +10,12 @@ module PastaAtlas
           include Deps["repos.avatar_upload_repo", "repos.user_repo", "settings", s3_client: "s3.client"]
 
           def call(user_id:, content_type:, now: Time.now)
-            user_id = step require_authentication(user_id)
             user = user_repo.find_by_id!(user_id)
             step check_pending_limit(user.id, now)
             key = "#{user.name}/avatar/#{ULID.generate}.#{AvatarConstraints::CONTENT_TYPES[content_type]}"
             expires_at = now + settings.presigned_url_expiry
             avatar_upload_repo.create(user_id: user.id, s3_key: key, content_type:, expires_at:)
             {presigned_post: presigned_post_for(key:, content_type:, expires_at:), s3_key: key}
-          end
-
-          private def require_authentication(user_id)
-            user_id ? Success(user_id) : Failure(:forbidden)
           end
 
           private def check_pending_limit(user_id, now)
