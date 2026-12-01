@@ -37,6 +37,25 @@ hooks {
       ["tflint"] = (Builtins.tf_lint) { fix = null }
     }
   }
+  ["post-merge"] {
+    steps {
+      ["terraform-init-local"] {
+        check = #"""
+          git diff --quiet ORIG_HEAD HEAD -- terraform/local/.terraform.lock.hcl terraform/local/main.tf && exit 0
+          mise run terraform:init local
+          """#
+      }
+      ["terraform-init-production"] {
+        check = #"""
+          # network.tf is watched for the version of the fck-nat module, which the lock file does not record.
+          git diff --quiet ORIG_HEAD HEAD -- terraform/production/.terraform.lock.hcl terraform/production/main.tf terraform/production/network.tf && exit 0
+          # -backend=false does not help here: the cloud block still reads the organization from HCP Terraform,
+          # which needs the token from fnox.
+          mise run terraform:init production
+          """#
+      }
+    }
+  }
   ["pre-push"] {
     steps {
       ["case-conflict"] = Builtins.check_case_conflict
