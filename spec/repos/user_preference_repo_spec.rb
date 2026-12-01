@@ -2,7 +2,8 @@
 
 RSpec.describe PastaAtlas::Repos::UserPreferenceRepo, :db do
   let(:repo) { Hanami.app["repos.user_preference_repo"] }
-  let(:user) { Factory[:user] }
+  # The repo fills in the preferences of a user created without them, as the seeds do.
+  let(:user) { Hanami.app["repos.user_repo"].create(name: "compilatron") }
 
   describe "#find_or_create_by_user_id" do
     it "creates the preferences once and keeps the existing ones" do

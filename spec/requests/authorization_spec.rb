@@ -83,9 +83,9 @@ RSpec.describe "Authorization of every route", :db, type: :request do
 
   actors = %i[anonymous other owner]
 
-  let(:owner) { create_user("owner") }
-  let(:other) { create_user("other") }
-  let(:system_user) { create_user("compilatron") }
+  let(:owner) { Factory[:user, name: "owner"] }
+  let(:other) { Factory[:user, name: "other"] }
+  let(:system_user) { Factory[:user, name: "compilatron"] }
   let(:map) { Factory[:map, user_id: owner.id] }
   let(:upload) do
     generation = Factory[:generation, map_id: map.id]
@@ -107,13 +107,6 @@ RSpec.describe "Authorization of every route", :db, type: :request do
     example.run
   ensure
     OmniAuth.config.logger = logger
-  end
-
-  def create_user(name)
-    user = Factory[:user, name:]
-    Hanami.app["repos.user_profile_repo"].create(user_id: user.id)
-    Hanami.app["repos.user_preference_repo"].create(user_id: user.id, timezone: "UTC")
-    user
   end
 
   def user_for(actor) = {anonymous: nil, other:, owner:}[actor]

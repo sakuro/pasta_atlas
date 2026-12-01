@@ -2,7 +2,8 @@
 
 RSpec.describe PastaAtlas::Repos::UserProfileRepo, :db do
   let(:repo) { Hanami.app["repos.user_profile_repo"] }
-  let(:user) { Factory[:user] }
+  # The repo fills in the profile of a user created without one, as the seeds do.
+  let(:user) { Hanami.app["repos.user_repo"].create(name: "compilatron") }
 
   describe "#find_or_create_by_user_id" do
     it "creates the profile" do
