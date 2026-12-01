@@ -15,3 +15,20 @@ describe("validate", () => {
     expect(validate(rules[rule as keyof typeof rules], input)).toEqual({ normalized, count, error });
   });
 });
+
+describe("validate with many spaces inside", () => {
+  // A backtracking pattern for the edge whitespace took seconds here (quadratic in V8); the check runs on
+  // every keystroke, so a large paste froze the page.
+  it.each([
+    ["name", NAME_RULE],
+    ["display_name", DISPLAY_NAME_RULE],
+    ["map_name", MAP_NAME_RULE],
+  ])("%s takes linear time", (_, rule) => {
+    const value = "a" + " ".repeat(100_000) + "b";
+    const start = performance.now();
+
+    validate(rule, value);
+
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
