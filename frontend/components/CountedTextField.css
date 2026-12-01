@@ -1,0 +1,17 @@
+.counted-text-field {
+  position: relative;
+}
+
+/* Floats under the field instead of pushing down what follows it, so a single-row bar keeps its
+   height. Above the Leaflet controls (z-index 1000), below the footer (1050). */
+.counted-text-field .help.is-floating {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1010;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  background-color: var(--bulma-scheme-main);
+  border-radius: var(--bulma-radius);
+  box-shadow: var(--bulma-shadow);
+}
