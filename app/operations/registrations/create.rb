@@ -15,11 +15,8 @@ module PastaAtlas
           system_user_names: "system_users.names"
         ]
 
-        USERNAME_PATTERN = /\A[a-zA-Z0-9][a-zA-Z0-9_-]*[a-zA-Z0-9]\z|\A[a-zA-Z0-9]\z/
-        private_constant :USERNAME_PATTERN
-
         def call(name:, timezone:, provider:, uid:, avatar_url:)
-          step validate_name(name)
+          name = step validate_name(name)
           step check_availability(name)
           tz = resolve_timezone(timezone)
           user = step register(name:, tz:, provider:, uid:)
@@ -28,12 +25,11 @@ module PastaAtlas
         end
 
         private def validate_name(name)
-          return Failure([:invalid, "error-username-blank"]) if name.empty?
-          return Failure([:invalid, "error-username-too-long"]) if name.length > 15
-          return Failure([:invalid, "error-username-invalid-chars"]) unless name.match?(USERNAME_PATTERN)
-          return Failure([:invalid, "error-username-reserved"]) if system_user_names.include?(name)
+          result = TextRules::NAME.validate(name)
+          return Failure([:invalid, result.error]) if result.error
+          return Failure([:invalid, "error-username-reserved"]) if system_user_names.include?(result.normalized)
 
-          Success()
+          Success(result.normalized)
         end
 
         private def check_availability(name)

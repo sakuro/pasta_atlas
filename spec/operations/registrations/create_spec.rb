@@ -85,6 +85,12 @@ RSpec.describe PastaAtlas::Operations::Registrations::Create do
         expect(result).to be_success
         expect(result.value!).to eq(user)
       end
+
+      it "registers the name without the whitespace at its edges" do
+        operation.call(name: " alice\t", timezone: "Asia/Tokyo", provider: "github", uid: "123", avatar_url: "http://example.com/avatar.jpg")
+
+        expect(user_repo).to have_received(:create).with(name: "alice")
+      end
     end
   end
 

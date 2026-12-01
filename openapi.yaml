@@ -883,8 +883,9 @@ paths:
               properties:
                 name:
                   description: >-
-                    Lowercased, then at most 15 characters of ASCII letters, digits, - and _, starting and
-                    ending with a letter or digit; guest, compilatron, api and admin are reserved
+                    ASCII whitespace at the edges is removed and the rest lowercased, then at most 15
+                    characters of ASCII letters, digits, - and _, starting and ending with a letter or digit;
+                    guest, compilatron, api and admin are reserved
                   type: string
                 timezone:
                   description: IANA identifier; empty, null, absent or unknown is stored as UTC
