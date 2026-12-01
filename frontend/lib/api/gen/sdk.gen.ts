@@ -54,8 +54,8 @@ import type {
   ShowProfileData,
   ShowProfileErrors,
   ShowProfileResponses,
-  ShowUploadPolicyData,
-  ShowUploadPolicyResponses,
+  ShowUploadLimitsData,
+  ShowUploadLimitsResponses,
   ShowUserData,
   ShowUserErrors,
   ShowUserResponses,
@@ -207,11 +207,11 @@ export const createUpload = <ThrowOnError extends boolean = false>(
 /**
  * The limits a map upload must satisfy in this environment
  */
-export const showUploadPolicy = <ThrowOnError extends boolean = false>(
-  options?: Options<ShowUploadPolicyData, ThrowOnError>
-): RequestResult<ShowUploadPolicyResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).get<ShowUploadPolicyResponses, unknown, ThrowOnError>({
-    url: "/api/v1/uploads/policy",
+export const showUploadLimits = <ThrowOnError extends boolean = false>(
+  options?: Options<ShowUploadLimitsData, ThrowOnError>
+): RequestResult<ShowUploadLimitsResponses, unknown, ThrowOnError> =>
+  (options?.client ?? client).get<ShowUploadLimitsResponses, unknown, ThrowOnError>({
+    url: "/api/v1/uploads/limits",
     ...options,
   });
 
@@ -235,7 +235,7 @@ export const completeUpload = <ThrowOnError extends boolean = false>(
 /**
  * Issues presigned S3 POSTs for tile images of a pending upload (own upload only)
  *
- * Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadPolicy. Asking again for a file already issued is a retry and does not count toward total_image_count.
+ * Generated locally, without an S3 call. Each policy requires image/jpeg and 1 byte to max_image_bytes of showUploadLimits. Asking again for a file already issued is a retry and does not count toward total_image_count.
  */
 export const issuePresignedPosts = <ThrowOnError extends boolean = false>(
   options: Options<IssuePresignedPostsData, ThrowOnError>

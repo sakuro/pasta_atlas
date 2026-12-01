@@ -3,7 +3,7 @@
 module PastaAtlas
   # What an avatar image may be. The presigned POST enforces the size and type while the file is
   # uploaded, and Operations::User::Avatar::VerifyUpload checks the stored object against the same rules.
-  module AvatarPolicy
+  module AvatarConstraints
     CONTENT_TYPES = {
       "image/jpeg" => "jpg",
       "image/png" => "png",

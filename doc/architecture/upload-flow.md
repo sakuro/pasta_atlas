@@ -30,7 +30,7 @@ Avatar images use a separate prefix: `{user_name}/avatar/{ulid}.{ext}`
   → If user cancels: stay in instructions state (modal remains open)
   → If mapshot.json not found in FileList: show error state
   → If mapshot.json is not valid JSON, or lacks string map_id/unique_id or an integer tick: show error state
-  → If no image, more images than max_image_count, or an image larger than max_image_bytes (GET /api/v1/uploads/policy, fetched when the modal opens): show error state; nothing is uploaded
+  → If no image, more images than max_image_count, or an image larger than max_image_bytes (GET /api/v1/uploads/limits, fetched when the modal opens): show error state; nothing is uploaded
   → If mapshot.json found: parse and proceed to confirming
 
 [confirming]
@@ -109,7 +109,7 @@ Steps 2–4 run inside a single transaction. Step 1 runs before it; if the trans
 
 Verification makes the size recorded in the database reflect what is actually in S3, independent of the client.
 
-### GET /api/v1/uploads/policy
+### GET /api/v1/uploads/limits
 
 Returns `max_image_bytes` and `max_image_count`, the current values of `MAX_UPLOAD_IMAGE_BYTES` and `MAX_UPLOAD_IMAGE_COUNT`. No authentication is required.
 

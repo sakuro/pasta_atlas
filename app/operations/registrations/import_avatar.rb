@@ -51,7 +51,7 @@ module PastaAtlas
         end
 
         private def resolve_ext(content_type)
-          ext = AvatarPolicy::CONTENT_TYPES[content_type]
+          ext = AvatarConstraints::CONTENT_TYPES[content_type]
           ext ? Success(ext) : Failure(:unsupported_type)
         end
 
