@@ -1,5 +1,5 @@
 import { affects, createMemo, createSignal, Errored, For, isPending, Loading, refresh, Show } from "solid-js";
-import { errorKey, listCredentials, type Provider, unlinkCredential } from "../../lib/api/client";
+import { errorKey, listCredentials, type Provider, sessionEnded, unlinkCredential } from "../../lib/api/client";
 import "../../lib/l10n";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
@@ -30,7 +30,7 @@ export const UserCredentialsTab = (props: {
         affects(data);
         void refresh(data);
         props.onSuccess?.();
-      } else {
+      } else if (!sessionEnded(response)) {
         props.onError?.(errorKey(error) ?? "error-unknown");
       }
     } finally {

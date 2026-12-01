@@ -1,4 +1,4 @@
-import { createSignal, Errored, For, isPending, Loading, Show } from "solid-js";
+import { createMemo, createSignal, Errored, For, isPending, Loading, Show } from "solid-js";
 import { useLocation, useNavigate, useParams } from "@solidjs/router";
 import { Avatar } from "../components/Avatar";
 import { SpinnerBlock } from "../components/SpinnerBlock";
@@ -37,11 +37,16 @@ const omniauthToken = (): string =>
 export const UserPage = () => {
   const params = useParams();
   const userName = () => (params.at_user_name ?? "").slice(1);
-  const { updateCurrentUser } = useAuth();
+  const { currentUser, updateCurrentUser } = useAuth();
   const { showToast } = useToast();
+
+  // The permissions depend on who views the page, so they are fetched again when the viewer changes,
+  // as when the session ends. A profile save changes only the display name and does not refetch.
+  const viewerName = createMemo(() => currentUser()?.name ?? null);
 
   // Writable so a profile save can patch the displayed user without refetching.
   const [userData, setUserData] = createSignal(async (): Promise<UserFetchResult> => {
+    viewerName();
     const { data, error, response } = await showUser({ path: { user_name: userName() } });
     if (response?.status === 404) return { status: "not_found" };
     if (!data) throw new Error(`HTTP ${response?.status}`, { cause: error });

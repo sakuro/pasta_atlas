@@ -31,6 +31,15 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
     }
   );
 
+  // The session can end while the name is being edited; nothing could be saved after that, so the
+  // editor goes back to showing the name.
+  createEffect(
+    () => props.canRename,
+    (canRename) => {
+      if (!canRename) setIsEditing(false);
+    }
+  );
+
   const startEdit = () => {
     setEditValue(displayName());
     setIsEditing(true);

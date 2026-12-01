@@ -2,7 +2,7 @@ import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "sol
 import { useNavigate } from "@solidjs/router";
 import { SpinnerBlock } from "../components/SpinnerBlock";
 import { ErrorNotification } from "../components/ErrorNotification";
-import { errorKey, getPendingRegistration, register } from "../lib/api/client";
+import { errorKey, getPendingRegistration, register, sessionEnded } from "../lib/api/client";
 
 const RedirectHome = () => {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ export const RegistrationPage = () => {
     setSubmitting(true);
     setError(null);
     try {
-      const { data, error } = await register({
+      const { data, error, response } = await register({
         body: {
           name: formData.get("name") as string,
           timezone,
@@ -44,7 +44,7 @@ export const RegistrationPage = () => {
         // The server clears the session, which invalidates the CSRF token in this page's
         // meta tag. A full page load picks up the new token.
         window.location.assign(data.redirect_to);
-      } else {
+      } else if (!sessionEnded(response)) {
         setError(errorKey(error) ?? "error-unknown");
       }
     } finally {

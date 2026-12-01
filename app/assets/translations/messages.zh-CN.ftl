@@ -25,6 +25,7 @@ surface-aquilo = 玄冥星
 ## Errors
 error-load-failed = 数据加载失败。
 error-session-ended = 会话已结束，请重新登录。
+error-unknown = 出现错误，请重试。
 error-user-not-found = 找不到该用户。
 error-map-not-found = 找不到该地图。
 error-page-not-found = 找不到该页面。
@@ -54,6 +55,7 @@ error-username-too-long = 用户名不得超过 15 个字符。
 error-username-invalid-chars = 用户名只能包含英文字母、数字、连字符和下划线，且首尾必须为英文字母或数字。
 error-username-reserved = 该用户名已被保留。
 error-username-taken = 该用户名已被占用。
+error-terms-required = 请同意服务条款。
 
 ### User Account
 

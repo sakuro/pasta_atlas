@@ -55,6 +55,7 @@ surface-aquilo = Aquilo
 ## Errors
 error-load-failed = Nepodařilo se načíst data.
 error-session-ended = Vaše relace skončila. Přihlaste se prosím znovu.
+error-unknown = Něco se pokazilo. Zkuste to prosím znovu.
 error-user-not-found = Uživatel nebyl nalezen.
 error-map-not-found = Mapa nebyla nalezena.
 error-page-not-found = Stránka nebyla nalezena.
@@ -84,6 +85,7 @@ error-username-too-long = Uživatelské jméno musí mít nejvýše 15 znaků.
 error-username-invalid-chars = Uživatelské jméno smí obsahovat pouze písmena, číslice, pomlčky a podtržítka a musí začínat a končit písmenem nebo číslicí.
 error-username-reserved = Toto uživatelské jméno je rezervováno.
 error-username-taken = Toto uživatelské jméno je již obsazeno.
+error-terms-required = Souhlaste prosím s podmínkami použití.
 
 ### User Account
 

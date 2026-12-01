@@ -25,6 +25,7 @@ surface-aquilo = アクィロ
 ## Errors
 error-load-failed = データの読み込みに失敗しました。
 error-session-ended = セッションが終了しました。もう一度ログインしてください。
+error-unknown = エラーが発生しました。もう一度お試しください。
 error-user-not-found = ユーザーが見つかりません。
 error-map-not-found = マップが見つかりません。
 error-page-not-found = ページが見つかりません。
@@ -54,6 +55,7 @@ error-username-too-long = ユーザー名は15文字以内にしてください�
 error-username-invalid-chars = ユーザー名には英数字・ハイフン・アンダースコアのみ使用でき、先頭と末尾は英数字にしてください。
 error-username-reserved = そのユーザー名は使用できません。
 error-username-taken = そのユーザー名はすでに使われています。
+error-terms-required = 利用規約に同意してください。
 
 ### User Account
 

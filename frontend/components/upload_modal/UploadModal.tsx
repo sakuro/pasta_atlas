@@ -1,4 +1,4 @@
-import { createSignal, onFlush, Show } from "solid-js";
+import { createEffect, createSignal, onFlush, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useNavigate } from "@solidjs/router";
 import "../../lib/l10n";
@@ -293,6 +293,15 @@ export const UploadModal = (props: { signedIn: boolean }) => {
   const dismiss = () => {
     setState({ type: "idle" });
   };
+
+  // When the session ends while the modal is open, the layout has told the user already and nothing
+  // that follows can succeed, so the modal closes instead of showing an error of its own.
+  createEffect(
+    () => props.signedIn,
+    (signedIn) => {
+      if (!signedIn) dismiss();
+    }
+  );
 
   const confirmingState = () => {
     const s = state();

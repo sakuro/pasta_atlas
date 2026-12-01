@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@solidjs/web";
 import { createRouter, memoryHistory } from "@solidjs/router";
-import { AuthProvider } from "../contexts/AuthContext";
+import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { ToastProvider } from "../contexts/ToastContext";
 import { UserPage } from "./UserPage";
 
@@ -16,15 +16,20 @@ vi.mock("../lib/l10n", () => ({
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 
-// Answers the requests the page makes: the current user, the shown user and their maps.
-const stubApi = (manage: boolean) => {
+// Answers the requests the page makes: the current user, the shown user and their maps. Signed in
+// as wube, the viewer may manage the page; signed out, they may not.
+const stubApi = (viewer: { signedIn: boolean }) => {
+  const wube = { name: "wube", display_name: "Wube", avatar_url: null };
   vi.stubGlobal("fetch", async (input: Request | string) => {
     const path = new URL(typeof input === "string" ? input : input.url, window.location.origin).pathname;
     switch (path) {
       case "/api/v1/auth/current":
-        return json({ user: null, preferences: { locale: null, timezone: null, relative_timestamps: false } });
+        return json({
+          user: viewer.signedIn ? wube : null,
+          preferences: { locale: null, timezone: null, relative_timestamps: false },
+        });
       case "/api/v1/users/wube":
-        return json({ user: { name: "wube", display_name: "Wube", avatar_url: null }, permissions: { manage } });
+        return json({ user: wube, permissions: { manage: viewer.signedIn } });
       case "/api/v1/users/wube/maps":
         return json({ maps: [] });
       default:
@@ -32,6 +37,12 @@ const stubApi = (manage: boolean) => {
     }
   });
 };
+
+const CaptureRefetch = () => {
+  refetchAuthFromTest = useAuth().refetch;
+  return null;
+};
+let refetchAuthFromTest: (() => void) | undefined;
 
 describe("UserPage", () => {
   let dispose: (() => void) | undefined;
@@ -52,6 +63,7 @@ describe("UserPage", () => {
     dispose = render(
       () => (
         <AuthProvider>
+          <CaptureRefetch />
           <ToastProvider>
             <Router>{(props) => props.children}</Router>
           </ToastProvider>
@@ -71,7 +83,7 @@ describe("UserPage", () => {
   };
 
   it("shows every tab when the user may be managed", async () => {
-    stubApi(true);
+    stubApi({ signedIn: true });
 
     expect(await tabIds(mount())).toEqual([
       "user-tab-maps",
@@ -83,8 +95,21 @@ describe("UserPage", () => {
   });
 
   it("shows only the maps tab when the user may not be managed", async () => {
-    stubApi(false);
+    stubApi({ signedIn: false });
 
     expect(await tabIds(mount())).toEqual(["user-tab-maps"]);
+  });
+
+  it("hides the owner tabs once the viewer is signed out", async () => {
+    const viewer = { signedIn: true };
+    stubApi(viewer);
+    const container = mount();
+    expect(await tabIds(container)).toHaveLength(5);
+
+    viewer.signedIn = false;
+    refetchAuthFromTest?.();
+
+    await vi.waitFor(() => expect(container.querySelector('[data-l10n-id="user-tab-profile"]')).toBeNull());
+    expect(await tabIds(container)).toEqual(["user-tab-maps"]);
   });
 });
