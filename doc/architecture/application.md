@@ -67,9 +67,10 @@ Operations use `Dry::Operation`. The `call` method runs inside `steps`, which wr
 - Authorization failures use Rack status symbols: `:forbidden`, `:unauthorized`, `:not_found`
 
 ```ruby
-def call(user_id:, user_name:)
-  user = step verify_ownership.call(user_id:, user_name:)
-  repo.update(user.id, ...)   # raw return — steps wraps this in Success
+def call(ulid:, actor:)
+  map = step find_map(ulid)
+  step Policies::MapPolicy.new(actor, map).authorize(:rename)
+  repo.update(map.id, ...)    # raw return — steps wraps this in Success
 end
 
 private def validate(x)
@@ -79,16 +80,16 @@ end
 
 ### Action
 
-Actions handle HTTP concerns. Parameter validation (`:bad_request`) and checks that need only the request or session (pending OAuth data, rejecting the guest) stay in the Action; ownership and domain rules belong to Operations.
+Actions handle HTTP concerns. Parameter validation (`:bad_request`) and checks that need only the request or session (pending OAuth data) stay in the Action; authorization and domain rules belong to Operations.
 
-- Pass `current_user_id(request)` directly to the Operation
+- Pass `current_actor(request)` to the Operation as `actor:`
 - In production, Hanami answers an unhandled exception with `public/500.html` (`render_errors`), or with a JSON body to a JSON request. The page stands alone, without the app's assets, and follows the light or dark color scheme. Unknown `GET` paths do not reach it: `get "/*path"` renders the SPA's not-found page.
 - `PastaAtlas::Action` answers 400 before `handle` when the JSON body is not valid JSON, or when it repeats a path or query parameter. hanami-action merges the body last, so the body's value would otherwise win.
 - `halt` accepts only status names known to Rack, plus Hanami's `:unprocessable_entity` and `:unprocessable_content`. Any other symbol raises `Hanami::Action::UnknownHttpStatusError` and the client gets a 500.
 - Failures that name a status can therefore go straight to `halt`: `:forbidden`, `:unauthorized`, `:not_found`, `:conflict`, `:unprocessable_entity`, `:bad_gateway`. Domain failures (`:incomplete`, `:s3_error`, `[:invalid, error_key]`, …) must be matched by the Action before the generic branch and mapped to a status.
 
 ```ruby
-case some_operation.call(user_id: current_user_id(request), ...)
+case some_operation.call(actor: current_actor(request), ...)
 in Failure(:incomplete)         then halt :unprocessable_content
 in Failure(Symbol => status)    then halt status
 in Success(value)               then ...
@@ -96,6 +97,16 @@ end
 ```
 
 Actions under `app/actions/auth/` must write `Dry::Monads::Result::Failure`, because `Auth::Failure` is an action class and shadows the monad.
+
+### Authorization
+
+An actor is who a request acts as: `Actor::SignedIn[user:]`, or `Actor::Anonymous[]` when the session has no user or its user no longer exists (`Resolvers::ActorResolver`). Policies in `app/policies/` decide what an actor may do with a resource; they receive the actor and the resource and do not access the database. The Operation that loads a resource calls `authorize(rule)` right after loading it, before any state check or input validation. A denial is, in this order:
+
+1. `:not_found` when the actor may not view the resource, so that its existence is not revealed
+2. `:unauthorized` when the actor is not signed in
+3. `:forbidden` when the rule is not met
+
+An action without a resource yet, such as starting an upload, has a named class method on the policy (`MapPolicy.authorize_upload`).
 
 ## Repositories
 
