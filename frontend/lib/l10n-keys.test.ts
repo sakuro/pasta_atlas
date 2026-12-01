@@ -16,7 +16,7 @@ const frontendSources = Object.values(
 );
 // The server answers some errors with the message id the client shows ({ "error": "<id>" }).
 const serverSources = Object.values(
-  read(import.meta.glob("../../app/**/*.rb", { query: "?raw", import: "default", eager: true }))
+  read(import.meta.glob(["../../app/**/*.rb", "../../lib/**/*.rb"], { query: "?raw", import: "default", eager: true }))
 );
 const messageFiles = read(
   import.meta.glob("../../app/assets/translations/messages.*.ftl", { query: "?raw", import: "default", eager: true })
