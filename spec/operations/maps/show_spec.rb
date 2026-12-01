@@ -9,7 +9,8 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
   let(:operation) { PastaAtlas::Operations::Maps::Show.new(map_repo:, user_repo:, user_profile_repo:, generation_repo:, settings:) }
 
   let(:map) { double("Map", id: 1, ulid: "01MAP1", display_name: "Test Map", user_id: 1) }
-  let(:user) { double("User", id: 1, name: "alice") }
+  let(:user) { double("User", id: 1, name: "alice", public_profile?: true) }
+  let(:actor) { PastaAtlas::Actor::Anonymous[] }
   let(:profile) { double("UserProfile", display_name: "Alice", avatar_s3_key: nil) }
   let(:completed_at) { Time.now }
   let(:generation) { double("Generation", ulid: "01GEN1", tick: 100, upload: double("Upload", completed_at:)) }
@@ -26,7 +27,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
       end
 
       it "returns success with the map, its owner and its generations" do
-        result = operation.call(ulid: "01MAP1")
+        result = operation.call(ulid: "01MAP1", actor:)
 
         expect(result).to be_success
         payload = result.value!
@@ -40,6 +41,22 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
         expect(payload[:generations]).to eq([{ulid: "01GEN1", tick: 100, metadata_url: "https://cdn.example.com/alice/map1/gen1/mapshot.json"}])
       end
 
+      it "tells an anonymous actor that the map may not be changed" do
+        expect(operation.call(ulid: "01MAP1", actor:).value![:permissions]).to eq({rename: false, delete: false})
+      end
+
+      it "tells the owner that the map may be renamed and deleted" do
+        owner = PastaAtlas::Actor::SignedIn[user_id: 1]
+
+        expect(operation.call(ulid: "01MAP1", actor: owner).value![:permissions]).to eq({rename: true, delete: true})
+      end
+
+      it "leaves out the name of an owner without a public profile" do
+        allow(user).to receive(:public_profile?).and_return(false)
+
+        expect(operation.call(ulid: "01MAP1", actor:).value![:owner].name).to be_nil
+      end
+
       context "when an older save was uploaded after a newer one" do
         let(:older_save_completed_at) { completed_at + 60 }
         let(:older_save) { double("Generation", ulid: "01GEN0", tick: 50, upload: double("Upload", completed_at: older_save_completed_at)) }
@@ -50,7 +67,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
         end
 
         it "keeps the highest tick first and takes updated_at from the last completed upload" do
-          payload = operation.call(ulid: "01MAP1").value!
+          payload = operation.call(ulid: "01MAP1", actor:).value!
 
           expect(payload[:generations].map {|g| g[:ulid] }).to eq(%w[01GEN1 01GEN0])
           expect(payload[:updated_at]).to eq(older_save_completed_at)
@@ -61,7 +78,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
         let(:profile) { double("UserProfile", display_name: nil, avatar_s3_key: nil) }
 
         it "falls back to user name in the owner" do
-          result = operation.call(ulid: "01MAP1")
+          result = operation.call(ulid: "01MAP1", actor:)
 
           expect(result.value![:owner].display_name).to eq("alice")
         end
@@ -71,7 +88,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
         let(:profile) { double("UserProfile", display_name: "Alice", avatar_s3_key: "avatars/42/abc.jpg") }
 
         it "resolves avatar_url in the owner" do
-          result = operation.call(ulid: "01MAP1")
+          result = operation.call(ulid: "01MAP1", actor:)
 
           expect(result.value![:owner].avatar_url).to eq("https://cdn.example.com/avatars/42/abc.jpg")
         end
@@ -84,7 +101,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
       end
 
       it "returns failure with :not_found" do
-        result = operation.call(ulid: "NOTFOUND")
+        result = operation.call(ulid: "NOTFOUND", actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:not_found)
@@ -100,7 +117,7 @@ RSpec.describe PastaAtlas::Operations::Maps::Show do
       end
 
       it "returns failure with :not_found" do
-        result = operation.call(ulid: "01MAP1")
+        result = operation.call(ulid: "01MAP1", actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:not_found)

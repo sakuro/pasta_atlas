@@ -11,7 +11,8 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
   describe "#call" do
     let(:generation) { double("Generation", tick: 100) }
     let(:map) { double("Map", id: 1, ulid: "01MAP1", user_id: 1, display_name: "Map 1") }
-    let(:user) { double("User", id: 1, name: "alice") }
+    let(:user) { double("User", id: 1, name: "alice", public_profile?: true) }
+    let(:actor) { PastaAtlas::Actor::Anonymous[] }
     let(:profile) { double("UserProfile", user_id: 1, display_name: "Alice", avatar_s3_key: nil) }
     let(:updated_at) { Time.new(2025, 1, 15, 12, 0, 0, "+00:00") }
 
@@ -27,7 +28,7 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
     end
 
     it "returns success with maps and their owners" do
-      result = operation.call(page: 1)
+      result = operation.call(page: 1, actor:)
 
       expect(result).to be_success
       payload = result.value!
@@ -48,6 +49,12 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
       expect(payload[:total]).to eq(1)
     end
 
+    it "leaves out the name of an author without a public profile" do
+      allow(user).to receive(:public_profile?).and_return(false)
+
+      expect(operation.call(page: 1, actor:).value![:map_infos].first.user_info.name).to be_nil
+    end
+
     context "when a map has no complete generation any more" do
       before do
         allow(generation_repo).to receive(:find_latest_complete_by_map_ids).with([1]).and_return({})
@@ -55,7 +62,7 @@ RSpec.describe PastaAtlas::Operations::Maps::List do
       end
 
       it "leaves the map out and keeps the total" do
-        payload = operation.call(page: 1).value!
+        payload = operation.call(page: 1, actor:).value!
 
         expect(payload[:map_infos]).to be_empty
         expect(payload[:total]).to eq(1)

@@ -486,10 +486,19 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [user]
+                required: [user, permissions]
                 properties:
                   user:
                     $ref: "#/components/schemas/UserInfo"
+                  permissions:
+                    description: What the current user may do with this user
+                    type: object
+                    additionalProperties: false
+                    required: [manage]
+                    properties:
+                      manage:
+                        description: Whether the profile, preferences, credentials and account may be changed
+                        type: boolean
         "404":
           description: The user does not exist or is a system account
     delete:
@@ -962,7 +971,8 @@ components:
         display_name:
           type: string
         user_name:
-          type: string
+          description: The name of the author, or null when the author has no public page
+          type: [string, "null"]
         author_display_name:
           type: string
         author_avatar_url:
@@ -982,14 +992,14 @@ components:
     MapDetail:
       type: object
       additionalProperties: false
-      required: [ulid, display_name, owner, updated_at, generations]
+      required: [ulid, display_name, owner, updated_at, generations, permissions]
       properties:
         ulid:
           type: string
         display_name:
           type: string
         owner:
-          $ref: "#/components/schemas/UserInfo"
+          $ref: "#/components/schemas/Author"
         updated_at:
           description: The same as MapSummary.updated_at
           type: string
@@ -999,6 +1009,28 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Generation"
+        permissions:
+          description: What the current user may do with this map
+          type: object
+          additionalProperties: false
+          required: [rename, delete]
+          properties:
+            rename:
+              type: boolean
+            delete:
+              type: boolean
+    Author:
+      type: object
+      additionalProperties: false
+      required: [name, display_name, avatar_url]
+      properties:
+        name:
+          description: null when the author has no public page
+          type: [string, "null"]
+        display_name:
+          type: string
+        avatar_url:
+          type: [string, "null"]
     Generation:
       type: object
       additionalProperties: false

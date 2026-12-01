@@ -2,7 +2,9 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::Show do
   let(:show_map) { instance_double(PastaAtlas::Operations::Maps::Show) }
-  let(:action) { PastaAtlas::Actions::API::Maps::Show.new(show_map:) }
+  let(:actor) { PastaAtlas::Actor::Anonymous[] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Maps::Show.new(actor_resolver:, show_map:) }
 
   let(:action_params) { {ulid: "01MAP"} }
 
@@ -14,8 +16,14 @@ RSpec.describe PastaAtlas::Actions::API::Maps::Show do
 
     before do
       allow(show_map).to receive(:call).and_return(
-        Success({map:, owner:, updated_at:, generations:})
+        Success({map:, owner:, updated_at:, generations:, permissions: {rename: false, delete: false}})
       )
+    end
+
+    it "passes the actor to the operation" do
+      action.call(action_params)
+
+      expect(show_map).to have_received(:call).with(ulid: "01MAP", actor:)
     end
 
     it "returns 200 with map data" do
@@ -38,6 +46,7 @@ RSpec.describe PastaAtlas::Actions::API::Maps::Show do
         "tick" => 1000
       )
       expect(body["generations"].first["metadata_url"]).to end_with("ae8ec3ab/550f41a9/mapshot.json")
+      expect(body["permissions"]).to eq("rename" => false, "delete" => false)
       expect(response).to conform_to_openapi("GET /api/v1/maps/{ulid}")
     end
   end

@@ -11,7 +11,8 @@ module PastaAtlas
           ]
 
           def handle(request, response)
-            result = authorize_user.call(actor: current_actor(request), user_name: request.params[:user_name], rule: :view)
+            actor = current_actor(request)
+            result = authorize_user.call(actor:, user_name: request.params[:user_name], rule: :view)
             case result
             in Failure(Symbol => status)
               halt status
@@ -22,7 +23,8 @@ module PastaAtlas
                   name: user.name,
                   display_name: profile_data[:display_name] || user.name,
                   avatar_url: profile_data[:avatar_url]
-                }
+                },
+                permissions: Policies::UserPolicy.new(actor, user).permissions
               })
             end
           end

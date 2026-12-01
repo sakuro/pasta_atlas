@@ -2,7 +2,9 @@
 
 RSpec.describe PastaAtlas::Actions::API::Maps::Index do
   let(:list_maps) { instance_double(PastaAtlas::Operations::Maps::List) }
-  let(:action) { PastaAtlas::Actions::API::Maps::Index.new(list_maps:) }
+  let(:actor) { PastaAtlas::Actor::Anonymous[] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Maps::Index.new(actor_resolver:, list_maps:) }
 
   let(:payload) do
     user_info = PastaAtlas::Values::UserInfo[name: "wube", display_name: "Wube", avatar_url: nil]
@@ -36,6 +38,6 @@ RSpec.describe PastaAtlas::Actions::API::Maps::Index do
   it "calls the operation with the requested page" do
     action.call({page: "3"})
 
-    expect(list_maps).to have_received(:call).with(page: 3)
+    expect(list_maps).to have_received(:call).with(page: 3, actor:)
   end
 end
