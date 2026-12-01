@@ -26,6 +26,14 @@ module PastaAtlas
       halt :bad_request if router_keys.intersect?(body_keys)
     end
 
+    # A CSRF token that does not match is almost always one of a session that has ended, for example
+    # by signing out in another tab. Hanami clears the session and raises, which reaches the client
+    # as a 500; answering 401 instead lets the client tell the user that the session has ended.
+    private def handle_invalid_csrf_token(_request, response)
+      response.session.clear
+      halt :unauthorized
+    end
+
     private def json_response(response, data, status: :ok)
       response.status = status
       response.headers["Content-Type"] = "application/json"

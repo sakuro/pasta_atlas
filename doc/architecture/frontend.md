@@ -48,7 +48,7 @@ Changing the generation removes `s`, `x`, `y` and `z`.
 ## Contexts
 
 - `AuthContext` provides `currentUser()` (`undefined` while loading, `null` when signed out, otherwise `{ name, display_name, avatar_url }`), `refetch()` and `updateCurrentUser(patch)`. A failed request is treated as signed out. The response's locale, timezone and relative-timestamp preferences are applied through `lib/display-settings.ts`.
-- What the viewer may do with a map or a user comes from the `permissions` of its API response; the frontend does not compare user names to decide it. A request answered 401 (the session has no user any more) is reported through `lib/session-events.ts`: the layout shows `error-session-ended` and refetches the current user.
+- What the viewer may do with a map or a user comes from the `permissions` of its API response; the frontend does not compare user names to decide it. A request answered 401 (the session has no user any more, or its CSRF token is of a session that has ended) is reported through `lib/session-events.ts`: the layout shows `error-session-ended` and refetches the current user.
 - `ToastContext` provides `showToast(l10nId, type?)`; `type` is `success` (default), `danger`, `warning` or `info`. Toasts disappear after 5 seconds.
 
 ## Map viewer

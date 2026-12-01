@@ -6,6 +6,8 @@ info:
     The JSON API used by the SPA. The authentication endpoints that redirect instead of answering JSON
     (the OmniAuth callbacks and logout) are described in doc/architecture/api.md.
     Every operation answers 400 for a JSON body that is not valid JSON or repeats a path or query parameter.
+    Every PATCH, POST and DELETE needs the CSRF token of the session in X-CSRF-Token. A token that does not
+    match, as after signing out in another tab, is answered 401 and clears the session.
     Write responses inline under each operation (no `$ref` to `components/responses`): the RSpec
     matcher `conform_to_openapi` reads them by JSON pointer.
 servers:
@@ -367,6 +369,8 @@ paths:
                     format: date-time
         "400":
           description: The body is not valid JSON, or status is not complete
+        "401":
+          description: The CSRF token does not match the session
         "404":
           description: The upload does not exist or is not the own upload
         "422":
@@ -412,6 +416,8 @@ paths:
                       $ref: "#/components/schemas/PresignedPost"
         "400":
           description: The body is not valid JSON, or a filename is invalid, or there are more than 200
+        "401":
+          description: The CSRF token does not match the session
         "404":
           description: The upload does not exist or is not the own upload
         "422":
@@ -454,6 +460,8 @@ paths:
                     type: integer
         "400":
           description: The body is not valid JSON, or filenames is empty or has more than 200 entries
+        "401":
+          description: The CSRF token does not match the session
         "404":
           description: The upload does not exist or is not the own upload
         "422":
@@ -896,6 +904,8 @@ paths:
             The body is not valid JSON or does not match the schema: name is missing or not a string,
             terms is missing or not a JSON boolean (the string "1" is rejected too), or timezone is
             neither a string nor null
+        "401":
+          description: The CSRF token does not match the session
         "403":
           description: No registration is pending
         "422":
