@@ -24,6 +24,7 @@ surface-aquilo = 阿魁洛星
 
 ## Errors
 error-load-failed = 資料載入失敗。
+error-session-ended = 工作階段已結束，請重新登入。
 error-user-not-found = 找不到該使用者。
 error-map-not-found = 找不到該地圖。
 error-page-not-found = 找不到該頁面。
@@ -131,7 +132,7 @@ pagination-next = 下一頁
 
 ## Upload modal
 upload-button = 上傳
-upload-button-guest =
+upload-button-signed-out =
     .title = 登入後即可上傳地圖
 upload-modal-title = 上傳 { -mapshot }
 upload-instructions-folder = 請選取包含 <code data-l10n-name="filename">mapshot.json</code> 的<strong>資料夾</strong>。

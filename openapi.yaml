@@ -486,10 +486,19 @@ paths:
               schema:
                 type: object
                 additionalProperties: false
-                required: [user]
+                required: [user, permissions]
                 properties:
                   user:
                     $ref: "#/components/schemas/UserInfo"
+                  permissions:
+                    description: What the current user may do with this user
+                    type: object
+                    additionalProperties: false
+                    required: [manage]
+                    properties:
+                      manage:
+                        description: Whether the profile, preferences, credentials and account may be changed
+                        type: boolean
         "404":
           description: The user does not exist or is a system account
     delete:
@@ -982,7 +991,7 @@ components:
     MapDetail:
       type: object
       additionalProperties: false
-      required: [ulid, display_name, owner, updated_at, generations]
+      required: [ulid, display_name, owner, updated_at, generations, permissions]
       properties:
         ulid:
           type: string
@@ -999,6 +1008,16 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Generation"
+        permissions:
+          description: What the current user may do with this map
+          type: object
+          additionalProperties: false
+          required: [rename, delete]
+          properties:
+            rename:
+              type: boolean
+            delete:
+              type: boolean
     Generation:
       type: object
       additionalProperties: false

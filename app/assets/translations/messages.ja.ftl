@@ -24,6 +24,7 @@ surface-aquilo = アクィロ
 
 ## Errors
 error-load-failed = データの読み込みに失敗しました。
+error-session-ended = セッションが終了しました。もう一度ログインしてください。
 error-user-not-found = ユーザーが見つかりません。
 error-map-not-found = マップが見つかりません。
 error-page-not-found = ページが見つかりません。
@@ -131,7 +132,7 @@ pagination-next = 次へ
 
 ## Upload modal
 upload-button = アップロード
-upload-button-guest =
+upload-button-signed-out =
     .title = ログインすると地図をアップロードできます
 upload-modal-title = { -mapshot } をアップロード
 upload-instructions-folder = <code data-l10n-name="filename">mapshot.json</code> を含む<strong>フォルダー</strong>を選択してください。

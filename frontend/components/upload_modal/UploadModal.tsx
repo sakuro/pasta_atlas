@@ -101,7 +101,7 @@ const runConcurrent = async (
 
 const relPath = (file: File): string => file.webkitRelativePath.split("/").slice(1).join("/");
 
-export const UploadModal = (props: { isGuest: boolean }) => {
+export const UploadModal = (props: { signedIn: boolean }) => {
   const navigate = useNavigate();
   const [state, setState] = createSignal<State>({ type: "idle" });
   const [displayName, setDisplayName] = createSignal("");
@@ -337,10 +337,10 @@ export const UploadModal = (props: { isGuest: boolean }) => {
         <button
           class="button is-primary"
           onClick={() => {
-            if (!props.isGuest) openModal();
+            if (props.signedIn) openModal();
           }}
-          disabled={props.isGuest}
-          data-l10n-id={props.isGuest ? "upload-button-guest" : undefined}
+          disabled={!props.signedIn}
+          data-l10n-id={props.signedIn ? undefined : "upload-button-signed-out"}
         >
           <span class="icon">
             <i class="fa-solid fa-upload" />

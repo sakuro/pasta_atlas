@@ -12,7 +12,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { showUser, type UserInfo } from "../lib/api/client";
 
-type UserFetchResult = { status: "ok"; user: UserInfo } | { status: "not_found" };
+type UserFetchResult = { status: "ok"; user: UserInfo; canManage: boolean } | { status: "not_found" };
 
 type TabDef = {
   id: string;
@@ -29,7 +29,7 @@ const OWNER_TABS: TabDef[] = [
   { id: "tab-credentials", icon: "fa-solid fa-link", labelId: "user-tab-credentials" },
   { id: "tab-danger", icon: "fa-solid fa-triangle-exclamation", labelId: "user-tab-danger", danger: true },
 ];
-const GUEST_TABS: TabDef[] = [MAPS_TAB];
+const VISITOR_TABS: TabDef[] = [MAPS_TAB];
 
 const omniauthToken = (): string =>
   document.querySelector<HTMLMetaElement>('meta[name="omniauth-token"]')?.content ?? "";
@@ -37,7 +37,7 @@ const omniauthToken = (): string =>
 export const UserPage = () => {
   const params = useParams();
   const userName = () => (params.at_user_name ?? "").slice(1);
-  const { currentUser, updateCurrentUser } = useAuth();
+  const { updateCurrentUser } = useAuth();
   const { showToast } = useToast();
 
   // Writable so a profile save can patch the displayed user without refetching.
@@ -45,7 +45,7 @@ export const UserPage = () => {
     const { data, error, response } = await showUser({ path: { user_name: userName() } });
     if (response?.status === 404) return { status: "not_found" };
     if (!data) throw new Error(`HTTP ${response?.status}`, { cause: error });
-    return { status: "ok", user: data.user };
+    return { status: "ok", user: data.user, canManage: data.permissions.manage };
   });
 
   const user = () => {
@@ -54,20 +54,20 @@ export const UserPage = () => {
   };
 
   const isOwner = () => {
-    const u = currentUser();
-    return !!u && u.name === userName();
+    const d = userData();
+    return d.status === "ok" && d.canManage;
   };
 
   const location = useLocation();
   const navigate = useNavigate();
-  const tabs = () => (isOwner() ? OWNER_TABS : GUEST_TABS);
+  const tabs = () => (isOwner() ? OWNER_TABS : VISITOR_TABS);
 
   const isAvailableTab = (tabId: string) => tabs().some((t) => t.id === tabId);
 
   // The URL hash is the only state of the active tab. A separate signal went stale when a tab was
   // clicked without changing the hash, and the old hash won again whenever tabs() was recomputed
-  // (e.g. after a profile save updated the current user). An owner-only tab in the hash becomes
-  // active once the current user is known.
+  // (e.g. after a profile save patched the user). An owner-only tab in the hash becomes active once
+  // the user is loaded.
   const activeTab = () => {
     const hash = location.hash.slice(1);
     return isAvailableTab(hash) ? hash : MAPS_TAB.id;

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteUser, errorKey, lookupMap, updateMapName } from "./client";
+import { sessionEnds } from "../session-events";
 
 describe("client", () => {
   afterEach(() => {
@@ -51,6 +52,24 @@ describe("client", () => {
     expect(data).toBeUndefined();
     expect(error).toBe("Not Found");
     expect(response?.status).toBe(404);
+  });
+
+  it("reports a 401 as the end of the session", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 401 }));
+    const before = sessionEnds();
+
+    await lookupMap({ query: { mapshot_map_id: "ae8ec3ab" } });
+
+    expect(sessionEnds()).toBe(before + 1);
+  });
+
+  it("does not report other errors as the end of the session", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 403 }));
+    const before = sessionEnds();
+
+    await lookupMap({ query: { mapshot_map_id: "ae8ec3ab" } });
+
+    expect(sessionEnds()).toBe(before);
   });
 
   it("sends the body of a DELETE", async () => {

@@ -11,6 +11,7 @@ import { ShareButtons } from "../../components/ShareButtons";
 import { LeafletMap, type Mapshot } from "./leaflet/LeafletMap";
 import { getParam, setParams } from "./url_params";
 import { uploadsCompleted } from "../../lib/upload-events";
+import { notifySessionEnded } from "../../lib/session-events";
 
 interface MapViewerProps {
   ulid: string;
@@ -19,7 +20,8 @@ interface MapViewerProps {
   authorDisplayName: string;
   authorAvatarUrl: string | null;
   updatedAt: string;
-  viewerName: string | null;
+  canRename: boolean;
+  canDelete: boolean;
 }
 
 export const MapViewer = (props: MapViewerProps) => {
@@ -81,10 +83,10 @@ export const MapViewer = (props: MapViewerProps) => {
     if (res.type === "opaqueredirect") {
       showToast("map-deletion-requested", "info");
       navigate("/");
+    } else if (res.status === 401) {
+      notifySessionEnded();
     }
   };
-
-  const isOwner = () => props.viewerName !== null && props.viewerName === props.authorName;
 
   onSettled(() => {
     document.title = `${props.displayName} - ${document.title}`;
@@ -103,29 +105,19 @@ export const MapViewer = (props: MapViewerProps) => {
         <MapNameEditor
           ulid={props.ulid}
           initialName={props.displayName}
-          isOwner={isOwner()}
+          canRename={props.canRename}
           onSave={(prev, next) => {
             document.title = document.title.replace(prev, next);
           }}
         />
-        <Show
-          when={props.authorName !== "guest"}
-          fallback={
-            <span class="is-flex is-align-items-center" style={{ "flex-shrink": 0, gap: "0.4rem" }}>
-              <Avatar url={props.authorAvatarUrl} size={24} />
-              <span class="is-size-7">{props.authorDisplayName}</span>
-            </span>
-          }
+        <a
+          href={`/@${props.authorName}`}
+          class="is-flex is-align-items-center"
+          style={{ "flex-shrink": 0, gap: "0.4rem" }}
         >
-          <a
-            href={`/@${props.authorName}`}
-            class="is-flex is-align-items-center"
-            style={{ "flex-shrink": 0, gap: "0.4rem" }}
-          >
-            <Avatar url={props.authorAvatarUrl} size={24} />
-            <span class="is-size-7">{props.authorDisplayName}</span>
-          </a>
-        </Show>
+          <Avatar url={props.authorAvatarUrl} size={24} />
+          <span class="is-size-7">{props.authorDisplayName}</span>
+        </a>
         <span class="is-size-7 has-text-grey" style={{ "flex-shrink": 0 }}>
           <FormattedDateTime dateTime={props.updatedAt} />
         </span>
@@ -152,7 +144,7 @@ export const MapViewer = (props: MapViewerProps) => {
                   <i class="fa-solid fa-circle-info" />
                 </span>
               </button>
-              <Show when={isOwner()}>
+              <Show when={props.canDelete}>
                 <button
                   class="button is-small"
                   onClick={() => setShowDeleteConfirm(true)}

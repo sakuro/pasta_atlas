@@ -24,6 +24,7 @@ surface-aquilo = Aquilo
 
 ## Errors
 error-load-failed = Failed to load data.
+error-session-ended = Your session has ended. Please sign in again.
 error-user-not-found = User not found.
 error-map-not-found = Map not found.
 error-page-not-found = Page not found.
@@ -131,7 +132,7 @@ pagination-next = Next
 
 ## Upload modal
 upload-button = Upload
-upload-button-guest =
+upload-button-signed-out =
     .title = Sign in to upload maps
 upload-modal-title = Upload { -mapshot }
 upload-instructions-folder = Select the <strong>folder</strong> containing <code data-l10n-name="filename">mapshot.json</code>.

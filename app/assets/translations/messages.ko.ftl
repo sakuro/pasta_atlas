@@ -24,6 +24,7 @@ surface-aquilo = 아퀼로
 
 ## Errors
 error-load-failed = 데이터를 불러오는 데 실패했습니다.
+error-session-ended = 세션이 종료되었습니다. 다시 로그인해 주세요.
 error-user-not-found = 사용자를 찾을 수 없습니다.
 error-map-not-found = 지도를 찾을 수 없습니다.
 error-page-not-found = 페이지를 찾을 수 없습니다.
@@ -131,7 +132,7 @@ pagination-next = 다음
 
 ## Upload modal
 upload-button = 업로드
-upload-button-guest =
+upload-button-signed-out =
     .title = 로그인하면 지도를 업로드할 수 있습니다
 upload-modal-title = { -mapshot } 업로드
 upload-instructions-folder = <code data-l10n-name="filename">mapshot.json</code>이 포함된 <strong>폴더</strong>를 선택해 주세요.

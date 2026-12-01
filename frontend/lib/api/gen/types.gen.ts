@@ -48,6 +48,13 @@ export type MapDetail = {
    * Sorted by tick, descending; the viewer opens the first, as the map lists show it
    */
   generations: Array<Generation>;
+  /**
+   * What the current user may do with this map
+   */
+  permissions: {
+    rename: boolean;
+    delete: boolean;
+  };
 };
 
 export type Generation = {
@@ -614,6 +621,15 @@ export type ShowUserResponses = {
    */
   200: {
     user: UserInfo;
+    /**
+     * What the current user may do with this user
+     */
+    permissions: {
+      /**
+       * Whether the profile, preferences, credentials and account may be changed
+       */
+      manage: boolean;
+    };
   };
 };
 

@@ -24,6 +24,7 @@ surface-aquilo = 玄冥星
 
 ## Errors
 error-load-failed = 数据加载失败。
+error-session-ended = 会话已结束，请重新登录。
 error-user-not-found = 找不到该用户。
 error-map-not-found = 找不到该地图。
 error-page-not-found = 找不到该页面。
@@ -131,7 +132,7 @@ pagination-next = 下一页
 
 ## Upload modal
 upload-button = 上传
-upload-button-guest =
+upload-button-signed-out =
     .title = 登录后即可上传地图
 upload-modal-title = 上传 { -mapshot }
 upload-instructions-folder = 请选择包含 <code data-l10n-name="filename">mapshot.json</code> 的<strong>文件夹</strong>。

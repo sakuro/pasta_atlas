@@ -54,6 +54,7 @@ surface-aquilo = Aquilo
 
 ## Errors
 error-load-failed = Nepodařilo se načíst data.
+error-session-ended = Vaše relace skončila. Přihlaste se prosím znovu.
 error-user-not-found = Uživatel nebyl nalezen.
 error-map-not-found = Mapa nebyla nalezena.
 error-page-not-found = Stránka nebyla nalezena.
@@ -161,7 +162,7 @@ pagination-next = Další
 
 ## Upload modal
 upload-button = Nahrát
-upload-button-guest =
+upload-button-signed-out =
     .title = Pro nahrávání map se přihlaste
 upload-modal-title = Nahrát { -mapshot(case: "accusative") }
 upload-instructions-folder = Vyberte <strong>složku</strong> obsahující <code data-l10n-name="filename">mapshot.json</code>.

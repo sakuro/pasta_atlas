@@ -1,16 +1,28 @@
-import { createSignal, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import type { RouteSectionProps } from "@solidjs/router";
 import { NavAuthMenu } from "../components/NavAuthMenu";
 import { Spinner } from "../components/Spinner";
 import { Footer } from "../components/Footer";
 import { UploadModal } from "../components/upload_modal/UploadModal";
 import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
+import { sessionEnds } from "../lib/session-events";
 import logoSrc from "../../app/assets/images/layer8.png";
 
 export const AppLayout = (props: RouteSectionProps) => {
   const [menuActive, setMenuActive] = createSignal(false);
-  const { currentUser } = useAuth();
+  const { currentUser, refetch } = useAuth();
+  const { showToast } = useToast();
   const user = () => currentUser();
+
+  createEffect(
+    () => sessionEnds(),
+    (count) => {
+      if (count === 0) return;
+      showToast("error-session-ended", "danger");
+      refetch();
+    }
+  );
 
   return (
     <>
@@ -21,7 +33,7 @@ export const AppLayout = (props: RouteSectionProps) => {
           </a>
           <div class="navbar-item">
             <Show when={user() !== undefined}>
-              <UploadModal isGuest={user() === null} />
+              <UploadModal signedIn={user() !== null} />
             </Show>
           </div>
           <a

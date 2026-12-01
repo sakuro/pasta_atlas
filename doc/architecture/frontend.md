@@ -39,15 +39,16 @@ Changing the generation removes `s`, `x`, `y` and `z`.
 
 | Page | Behavior |
 |---|---|
-| `MapsIndexPage` | `GET /api/v1/maps?page=N` (20 per page); client-side pagination through `?page=`. `MapCard` shows the thumbnail, `display_name`, the author (linked to the user page except for the guest), `updated_at`, and info and share buttons. |
+| `MapsIndexPage` | `GET /api/v1/maps?page=N` (20 per page); client-side pagination through `?page=`. `MapCard` shows the thumbnail, `display_name`, the author (linked to the user page), `updated_at`, and info and share buttons. |
 | `MapViewerPage` | `GET /api/v1/maps/:ulid`; 404 shows `error-map-not-found`. Passes the map data to `MapViewer`. |
-| `UserPage` | `GET /api/v1/users/:user_name` (404, also for a system user, shows its own message). The active tab is kept in the URL hash (`#tab-recent-maps`, `#tab-profile`, `#tab-preferences`, `#tab-credentials`, `#tab-danger`). Maps is visible to all; the others only on the own profile. |
+| `UserPage` | `GET /api/v1/users/:user_name` (404, also for a system user, shows its own message). The active tab is kept in the URL hash (`#tab-recent-maps`, `#tab-profile`, `#tab-preferences`, `#tab-credentials`, `#tab-danger`). Maps is visible to all; the others only when the response's `permissions.manage` is true. |
 | `RegistrationPage` | `GET /api/v1/auth/registration` returns the pending OAuth data (403 redirects to `/`). Submits `POST /auth/register` with the name, the browser timezone and the terms agreement. On success it reloads the app at the returned `redirect_to` (`window.location.assign`), because the session changed and the CSRF token in the page is stale. |
 | `StaticPage` | `GET /api/v1/pages/:slug`; refetched when the display language changes, because the server picks the locale. |
 
 ## Contexts
 
 - `AuthContext` provides `currentUser()` (`undefined` while loading, `null` when signed out, otherwise `{ name, display_name, avatar_url }`), `refetch()` and `updateCurrentUser(patch)`. A failed request is treated as signed out. The response's locale, timezone and relative-timestamp preferences are applied through `lib/display-settings.ts`.
+- What the viewer may do with a map or a user comes from the `permissions` of its API response; the frontend does not compare user names to decide it. A request answered 401 (the session has no user any more) is reported through `lib/session-events.ts`: the layout shows `error-session-ended` and refetches the current user.
 - `ToastContext` provides `showToast(l10nId, type?)`; `type` is `success` (default), `danger`, `warning` or `info`. Toasts disappear after 5 seconds.
 
 ## Map viewer
@@ -67,7 +68,7 @@ pan / zoom        → update ?x= ?y= ?z=
 overlay toggle    → update ?lt= / ?lg=
 ```
 
-The toolbar has `MapNameEditor` (owner only; `PATCH /api/v1/maps/:ulid/name`), `GenerationSelect` (labels use `formatTicks`), `MapInfoModal`, `ShareButtons`, and, for the owner, a delete button with a confirmation (`POST /api/v1/maps/:ulid/deletion_requests`).
+The toolbar has `MapNameEditor` (when `permissions.rename` of the map is true; `PATCH /api/v1/maps/:ulid/name`), `GenerationSelect` (labels use `formatTicks`), `MapInfoModal`, `ShareButtons`, and, when `permissions.delete` is true, a delete button with a confirmation (`POST /api/v1/maps/:ulid/deletion_requests`).
 
 ### Leaflet
 

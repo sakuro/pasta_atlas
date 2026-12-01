@@ -12,8 +12,10 @@ module PastaAtlas
           "settings"
         ]
 
-        def call(ulid:)
+        def call(ulid:, actor:)
           map = step find_map(ulid)
+          policy = Policies::MapPolicy.new(actor, map)
+          step policy.authorize(:view)
           user = user_repo.find_by_id!(map.user_id)
           profile = user_profile_repo.find_by_user_id!(user.id)
           generations = generation_repo.find_complete_by_map_id(map.id)
@@ -24,7 +26,13 @@ module PastaAtlas
           generation_list = generations.map {|g| {ulid: g.ulid, tick: g.tick, metadata_url: g.metadata_url(cloudfront_base_url)} }
           # As in the map lists, the generation shown first is the one with the highest tick (generations
           # are sorted by tick), while updated_at is when the last upload completed.
-          {map:, owner:, updated_at: generations.map {|g| g.upload.completed_at }.max, generations: generation_list}
+          {
+            map:,
+            owner:,
+            updated_at: generations.map {|g| g.upload.completed_at }.max,
+            generations: generation_list,
+            permissions: policy.permissions
+          }
         end
 
         private def find_map(ulid)

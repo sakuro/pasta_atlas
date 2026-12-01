@@ -25,6 +25,17 @@ RSpec.describe PastaAtlas::Actions::API::Users::Show do
       expect(body[:user][:name]).to eq("wube")
       expect(body[:user][:display_name]).to eq("Wube")
       expect(body[:user][:avatar_url]).to be_nil
+      expect(body[:permissions]).to eq(manage: false)
+    end
+
+    context "when the user views their own page" do
+      let(:actor) { PastaAtlas::Actor::SignedIn[user_id: 1] }
+
+      it "tells them that the user may be managed" do
+        response = action.call({user_name: "wube"})
+
+        expect(JSON.parse(response.body.join, symbolize_names: true)[:permissions]).to eq(manage: true)
+      end
     end
   end
 
