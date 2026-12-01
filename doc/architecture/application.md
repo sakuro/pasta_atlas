@@ -108,6 +108,8 @@ An actor is who a request acts as: `Actor::SignedIn[user_id:]`, or `Actor::Anony
 
 An action without a resource yet, such as starting an upload, has a named class method on the policy (`MapPolicy.authorize_upload`).
 
+`spec/requests/authorization_spec.rb` requests every route as an anonymous actor, another user and the owner, and states the status each gets. It fails for a route that is not in its table, so a new endpoint needs a row there.
+
 ## Repositories
 
 Repositories are the only code that talks to the database; operations, actions and the seeds go through them.
