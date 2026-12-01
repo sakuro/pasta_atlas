@@ -1,7 +1,7 @@
 import { createEffect, createSignal, Show } from "solid-js";
 import { useToast } from "../../contexts/ToastContext";
 import { errorKey, updateMapName } from "../../lib/api/client";
-import { countGraphemes, MAX_MAP_NAME_GRAPHEMES } from "../../lib/map-name";
+import { countGraphemes, MAP_NAME_RULE } from "../../lib/text-rules";
 
 interface MapNameEditorProps {
   ulid: string;
@@ -16,7 +16,7 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
   const [isEditing, setIsEditing] = createSignal(false);
   const [editValue, setEditValue] = createSignal("");
   const editGraphemeCount = () => countGraphemes(editValue().trim());
-  const canSave = () => editGraphemeCount() > 0 && editGraphemeCount() <= MAX_MAP_NAME_GRAPHEMES;
+  const canSave = () => editGraphemeCount() > 0 && editGraphemeCount() <= MAP_NAME_RULE.limit;
   let inputEl: HTMLInputElement | undefined;
 
   // Ref callbacks run before the element is attached, where focus() has no effect;
@@ -115,10 +115,10 @@ export const MapNameEditor = (props: MapNameEditorProps) => {
           <span
             class={[
               "button is-small is-static",
-              editGraphemeCount() > MAX_MAP_NAME_GRAPHEMES ? "has-text-danger" : "has-text-grey-light",
+              editGraphemeCount() > MAP_NAME_RULE.limit ? "has-text-danger" : "has-text-grey-light",
             ]}
           >
-            {editGraphemeCount()} / {MAX_MAP_NAME_GRAPHEMES}
+            {editGraphemeCount()} / {MAP_NAME_RULE.limit}
           </span>
         </div>
         <div class="control">

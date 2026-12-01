@@ -12,7 +12,8 @@ import {
   type UploadLimits,
   verifyUploadBatch,
 } from "../../lib/api/client";
-import { countGraphemes, generateMapName, MAX_MAP_NAME_GRAPHEMES } from "../../lib/map-name";
+import { generateMapName } from "../../lib/map-name";
+import { countGraphemes, MAP_NAME_RULE } from "../../lib/text-rules";
 import { notifyUploadCompleted } from "../../lib/upload-events";
 import { CopyButton } from "../CopyButton";
 import { HowToUploadModal } from "./HowToUploadModal";
@@ -511,12 +512,10 @@ export const UploadModal = (props: { signedIn: boolean }) => {
                                 <span
                                   class={[
                                     "button is-static",
-                                    uploadNameCount() > MAX_MAP_NAME_GRAPHEMES
-                                      ? "has-text-danger"
-                                      : "has-text-grey-light",
+                                    uploadNameCount() > MAP_NAME_RULE.limit ? "has-text-danger" : "has-text-grey-light",
                                   ]}
                                 >
-                                  {uploadNameCount()} / {MAX_MAP_NAME_GRAPHEMES}
+                                  {uploadNameCount()} / {MAP_NAME_RULE.limit}
                                 </span>
                               </div>
                             </div>
@@ -643,7 +642,7 @@ export const UploadModal = (props: { signedIn: boolean }) => {
                     <button
                       class="button is-primary"
                       onClick={startUpload}
-                      disabled={uploadNameCount() === 0 || uploadNameCount() > MAX_MAP_NAME_GRAPHEMES}
+                      disabled={uploadNameCount() === 0 || uploadNameCount() > MAP_NAME_RULE.limit}
                     >
                       <span class="icon">
                         <i class="fa-solid fa-upload" />
