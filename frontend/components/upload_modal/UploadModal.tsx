@@ -13,9 +13,10 @@ import {
   verifyUploadBatch,
 } from "../../lib/api/client";
 import { generateMapName } from "../../lib/map-name";
-import { countGraphemes, MAP_NAME_RULE } from "../../lib/text-rules";
+import { MAP_NAME_RULE, validate } from "../../lib/text-rules";
 import { notifyUploadCompleted } from "../../lib/upload-events";
 import { CopyButton } from "../CopyButton";
+import { CountedTextField } from "../CountedTextField";
 import { HowToUploadModal } from "./HowToUploadModal";
 import { findImageLimitViolation, kibibytes } from "./image-limits";
 
@@ -106,8 +107,7 @@ export const UploadModal = (props: { signedIn: boolean }) => {
   const navigate = useNavigate();
   const [state, setState] = createSignal<State>({ type: "idle" });
   const [displayName, setDisplayName] = createSignal("");
-  const uploadName = () => displayName().trim();
-  const uploadNameCount = () => countGraphemes(uploadName());
+  const nameValidation = () => validate(MAP_NAME_RULE, displayName());
   const [showHowTo, setShowHowTo] = createSignal(false);
   let inputRef!: HTMLInputElement;
 
@@ -167,8 +167,9 @@ export const UploadModal = (props: { signedIn: boolean }) => {
     const fileMap = new Map<string, File>();
     for (const f of imageFiles) fileMap.set(relPath(f), f);
 
-    // The server strips the name and rejects an empty one, so a savename of spaces must not be prefilled.
-    let initialName = mapshotJson.savename?.trim() || generateMapName();
+    // The server removes the whitespace at the edges and rejects an empty name, so a savename of
+    // spaces must not be prefilled.
+    let initialName = validate(MAP_NAME_RULE, mapshotJson.savename ?? "").normalized || generateMapName();
     let existingMap = false;
     // On any failure the savename or the generated name stays.
     const { data } = await lookupMap({ query: { mapshot_map_id: mapshotJson.map_id } });
@@ -202,7 +203,7 @@ export const UploadModal = (props: { signedIn: boolean }) => {
       error,
       response,
     } = await createUpload({
-      body: { metadata: mapshotJson, total_image_count: imageCount, display_name: uploadName() },
+      body: { metadata: mapshotJson, total_image_count: imageCount, display_name: displayName() },
     });
     if (!upload) {
       setState({ type: "error", error: createUploadError(response, error) });
@@ -493,32 +494,17 @@ export const UploadModal = (props: { signedIn: boolean }) => {
                             </span>
                           </th>
                           <td>
-                            <div class="field has-addons mb-0">
-                              <span class="control is-expanded">
-                                <input
-                                  ref={(el) => {
-                                    setTimeout(() => {
-                                      el.focus();
-                                      el.select();
-                                    }, 0);
-                                  }}
-                                  class="input"
-                                  type="text"
-                                  value={displayName()}
-                                  onInput={(e) => setDisplayName(e.currentTarget.value)}
-                                />
-                              </span>
-                              <div class="control">
-                                <span
-                                  class={[
-                                    "button is-static",
-                                    uploadNameCount() > MAP_NAME_RULE.limit ? "has-text-danger" : "has-text-grey-light",
-                                  ]}
-                                >
-                                  {uploadNameCount()} / {MAP_NAME_RULE.limit}
-                                </span>
-                              </div>
-                            </div>
+                            <CountedTextField
+                              rule={MAP_NAME_RULE}
+                              value={displayName()}
+                              onInput={(value) => setDisplayName(value)}
+                              ref={(el) => {
+                                setTimeout(() => {
+                                  el.focus();
+                                  el.select();
+                                }, 0);
+                              }}
+                            />
                           </td>
                         </tr>
                         <tr>
@@ -639,11 +625,7 @@ export const UploadModal = (props: { signedIn: boolean }) => {
                       </span>
                       <span data-l10n-id="upload-reselect-folder" />
                     </button>
-                    <button
-                      class="button is-primary"
-                      onClick={startUpload}
-                      disabled={uploadNameCount() === 0 || uploadNameCount() > MAP_NAME_RULE.limit}
-                    >
+                    <button class="button is-primary" onClick={startUpload} disabled={nameValidation().error !== null}>
                       <span class="icon">
                         <i class="fa-solid fa-upload" />
                       </span>
