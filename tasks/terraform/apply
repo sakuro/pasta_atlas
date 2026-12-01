@@ -4,9 +4,11 @@
 #USAGE arg "<env>" help="local or production" {
 #USAGE   choices "local" "production"
 #USAGE }
+#USAGE arg "[terraform_args]..." help="Arguments passed to terraform apply" var=#true
 set -euo pipefail
 
-args=(terraform -chdir="terraform/$usage_env" apply)
+shift
+args=(terraform -chdir="terraform/$usage_env" apply "$@")
 
 if [ "$usage_env" = production ]; then
   # The development environment points the AWS CLI at Floci.

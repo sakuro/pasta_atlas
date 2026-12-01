@@ -91,7 +91,7 @@ Single origin: S3 bucket via OAC. All requests use CachingOptimized. A CORS resp
 
 ## RDS
 
-PostgreSQL 18 on `db.t4g.micro` (20 GB, single AZ, 7-day backups, deletion protection). The master password is managed by Secrets Manager. The security group accepts port 5432 only from the `app` security group used by the functions. A bastion instance exists only when `create_bastion` is true.
+PostgreSQL 18 on `db.t4g.micro` (20 GB, single AZ, 7-day backups, deletion protection). The master password is managed by Secrets Manager. The security group accepts port 5432 only from the `app` security group used by the functions. A bastion instance exists only when `create_bastion` is true; see [Database Inspection](database-inspection.md).
 
 ## Terraform
 
