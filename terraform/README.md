@@ -52,6 +52,8 @@ mise run terraform:plan production             # or local
 mise run terraform:apply production            # or local
 ```
 
+Arguments after the environment are passed to `terraform plan` and `terraform apply`, for example `-var=create_bastion=true`.
+
 `.env.development` points `AWS_PROFILE` and `AWS_ENDPOINT_URL` at Floci. For `production`, the `terraform:*` mise tasks set `AWS_PROFILE=terraform` and `TF_WORKSPACE` and unset `AWS_ENDPOINT_URL`; any other Terraform command against production must do the same, and any AWS CLI command must set `AWS_PROFILE` and unset `AWS_ENDPOINT_URL`.
 
 ### 2. Set secrets in SSM (production only)
