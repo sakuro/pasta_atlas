@@ -10,6 +10,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
   let(:generation) { generation_repo.find_by_id!(upload.generation_id) }
   let(:map) { map_repo.find_by_id!(generation.map_id) }
   let(:user) { user_repo.find_by_id!(map.user_id) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
 
   # Earlier than the transaction time, which the database uses for the events the operation appends.
   before { Factory[:upload_event, upload:, event_type: "pending", occurred_at: Time.new(2020, 1, 1, 0, 0, 0, "+00:00")] }
@@ -22,7 +23,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
         end
 
         it "sets completed_at and returns the updated upload" do
-          result = operation.call(upload_ulid: upload.ulid, user_id: user.id)
+          result = operation.call(upload_ulid: upload.ulid, actor:)
 
           expect(result).to be_success
           updated = result.value!
@@ -38,14 +39,13 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
         let(:s3_client) { Aws::S3::Client.new(stub_responses: {head_object: {content_length: 1000}}) }
         let(:verify_batch) { PastaAtlas::Operations::Uploads::VerifyBatch.new(s3_client:) }
         let(:key_repo) { Hanami.app["repos.upload_verification_key_repo"] }
-        let(:upload_repo) { Hanami.app["repos.upload_repo"] }
 
         def complete_and_read_storage_bytes
-          operation.call(upload_ulid: upload.ulid, user_id: user.id)
+          operation.call(upload_ulid: upload.ulid, actor:)
           generation_repo.find_by_id!(upload.generation_id).storage_bytes
         end
 
-        def verify(filenames) = verify_batch.call(upload: upload_repo.find_by_ulid(upload.ulid), filenames:)
+        def verify(filenames) = verify_batch.call(ulid: upload.ulid, filenames:, actor:)
 
         before do
           key_repo.create_many(upload_id: upload.id, s3_keys: tiles.map {|tile| "#{prefix}#{tile}" })
@@ -80,7 +80,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
 
       context "when not all files are verified" do
         it "returns an incomplete failure" do
-          result = operation.call(upload_ulid: upload.ulid, user_id: user.id)
+          result = operation.call(upload_ulid: upload.ulid, actor:)
 
           expect(result).to be_failure
           expect(result.failure).to eq(:incomplete)
@@ -101,7 +101,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
       it "returns the upload with the same completed_at and changes nothing" do
         result = nil
 
-        expect { result = operation.call(upload_ulid: upload.ulid, user_id: user.id) }.not_to change(event_count, :call)
+        expect { result = operation.call(upload_ulid: upload.ulid, actor:) }.not_to change(event_count, :call)
 
         expect(result).to be_success
         expect(result.value!.completed_at).to eq(Time.new(2025, 1, 1, 0, 0, 0, "+00:00"))
@@ -113,7 +113,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
       before { Factory[:upload_event, upload:, event_type: "failed", occurred_at: Time.now + 1] }
 
       it "returns an unprocessable_entity failure" do
-        result = operation.call(upload_ulid: upload.ulid, user_id: user.id)
+        result = operation.call(upload_ulid: upload.ulid, actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:unprocessable_entity)
@@ -121,19 +121,34 @@ RSpec.describe PastaAtlas::Operations::Uploads::UpdateStatus, :db do
     end
 
     context "when the upload belongs to another user" do
-      let(:other_user) { Factory[:user] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user: Factory[:user]] }
 
-      it "returns a forbidden failure" do
-        result = operation.call(upload_ulid: upload.ulid, user_id: other_user.id)
+      it "returns a not_found failure" do
+        result = operation.call(upload_ulid: upload.ulid, actor: other)
 
-        expect(result).to be_failure
-        expect(result.failure).to eq(:forbidden)
+        expect(result.failure).to eq(:not_found)
+      end
+
+      it "returns a not_found failure for a complete upload too, without telling its state" do
+        Factory[:upload_event, upload:, event_type: "complete", occurred_at: Time.now + 1]
+
+        result = operation.call(upload_ulid: upload.ulid, actor: other)
+
+        expect(result.failure).to eq(:not_found)
+      end
+    end
+
+    context "when the actor is anonymous" do
+      it "returns a not_found failure" do
+        result = operation.call(upload_ulid: upload.ulid, actor: PastaAtlas::Actor::Anonymous[])
+
+        expect(result.failure).to eq(:not_found)
       end
     end
 
     context "when the upload does not exist" do
       it "returns a not_found failure" do
-        result = operation.call(upload_ulid: "nonexistent", user_id: user.id)
+        result = operation.call(upload_ulid: "nonexistent", actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:not_found)

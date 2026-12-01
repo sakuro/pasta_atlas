@@ -303,8 +303,8 @@ paths:
           description: >-
             The body is not valid JSON or does not match the schema (the string "5" or the float 5.0
             is rejected as total_image_count), or the name is empty after stripping
-        "403":
-          description: Guest
+        "401":
+          description: Not signed in
         "409":
           description: The generation already has a complete upload
         "422":
@@ -367,10 +367,8 @@ paths:
                     format: date-time
         "400":
           description: The body is not valid JSON, or status is not complete
-        "403":
-          description: Not the own upload (the guest cannot create uploads, so this includes the guest)
         "404":
-          description: The upload does not exist
+          description: The upload does not exist or is not the own upload
         "422":
           description: Not every file has been verified, or the upload failed
   /api/v1/uploads/{ulid}/presigned_posts:
@@ -414,10 +412,8 @@ paths:
                       $ref: "#/components/schemas/PresignedPost"
         "400":
           description: The body is not valid JSON, or a filename is invalid, or there are more than 200
-        "403":
-          description: Not the own upload (the guest cannot create uploads, so this includes the guest)
         "404":
-          description: The upload does not exist
+          description: The upload does not exist or is not the own upload
         "422":
           description: >-
             The upload is not pending (checked before the owner), or the new filenames would take the
@@ -458,10 +454,8 @@ paths:
                     type: integer
         "400":
           description: The body is not valid JSON, or filenames is empty or has more than 200 entries
-        "403":
-          description: Guest, or not the own upload
         "404":
-          description: The upload does not exist
+          description: The upload does not exist or is not the own upload
         "422":
           description: >-
             verification_failed: an object is missing, so the generation is deleted and its S3 prefix

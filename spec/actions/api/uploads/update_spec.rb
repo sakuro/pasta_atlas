@@ -2,25 +2,19 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::Update, :db do
   let(:update_status) { instance_double(PastaAtlas::Operations::Uploads::UpdateStatus) }
-  let(:guest) { double("User", id: 99) }
-  let(:action) { PastaAtlas::Actions::API::Uploads::Update.new(update_status:, guest:) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
+  let(:action) { PastaAtlas::Actions::API::Uploads::Update.new(update_status:, actor_resolver:) }
 
   let(:session) { {"rack.session" => {"user_id" => 1}} }
   let(:action_params) { {ulid: "01UPLOAD", status: "complete"} }
 
-  context "when no session" do
-    # The guest cannot create uploads, so the ownership check of the operation rejects it.
-    before do
-      allow(update_status).to receive(:call).and_return(Failure(:forbidden))
-    end
+  it "passes the actor to the operation" do
+    allow(update_status).to receive(:call).and_return(Failure(:not_found))
 
-    it "leaves the guest to the ownership check of the operation" do
-      response = action.call({"rack.session" => {}}.merge(action_params))
+    action.call(session.merge(action_params))
 
-      expect(response.status).to eq(403)
-      expect(response).to conform_to_openapi("PATCH /api/v1/uploads/{ulid}")
-      expect(update_status).to have_received(:call).with(upload_ulid: "01UPLOAD", user_id: 99)
-    end
+    expect(update_status).to have_received(:call).with(upload_ulid: "01UPLOAD", actor:)
   end
 
   context "when authenticated" do
@@ -40,7 +34,7 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Update, :db do
       end
     end
 
-    context "when the upload is not found" do
+    context "when the upload does not exist or is not the own upload" do
       before { allow(update_status).to receive(:call).and_return(Failure(:not_found)) }
 
       it "returns 404" do
@@ -93,17 +87,6 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Update, :db do
         response = action.call(session.merge(action_params))
 
         expect(response.status).to eq(422)
-        expect(response).to conform_to_openapi("PATCH /api/v1/uploads/{ulid}")
-      end
-    end
-
-    context "when the upload belongs to another user" do
-      before { allow(update_status).to receive(:call).and_return(Failure(:forbidden)) }
-
-      it "returns 403" do
-        response = action.call(session.merge(action_params))
-
-        expect(response.status).to eq(403)
         expect(response).to conform_to_openapi("PATCH /api/v1/uploads/{ulid}")
       end
     end

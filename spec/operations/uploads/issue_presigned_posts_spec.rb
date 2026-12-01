@@ -6,6 +6,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
   let(:upload_event_repo) { Hanami.app["repos.upload_event_repo"] }
 
   let(:user) { Factory[:user, name: "testuser"] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
   let(:map) { Factory[:map, user:, mapshot_map_id: "ae8ec3ab"] }
   let(:generation) do
     Factory[:generation,
@@ -20,7 +21,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
 
   describe "#call" do
     it "returns presigned POST entries for all requested files" do
-      result = operation.call(upload_ulid: upload.ulid, filenames:, user_id: user.id)
+      result = operation.call(upload_ulid: upload.ulid, filenames:, actor:)
 
       expect(result).to be_success
       posts = result.value!
@@ -36,7 +37,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
       let(:operation) { PastaAtlas::Operations::Uploads::IssuePresignedPosts.new(settings:) }
 
       it "bounds each POST by the setting" do
-        posts = operation.call(upload_ulid: upload.ulid, filenames:, user_id: user.id).value!
+        posts = operation.call(upload_ulid: upload.ulid, filenames:, actor:).value!
 
         conditions = posts.values.map {|post| JSON.parse(Base64.decode64(post[:fields]["policy"]))["conditions"] }
         expect(conditions).to all(include(["content-length-range", 1, 1234]))
@@ -50,15 +51,15 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
       def tiles(range) = range.map {|x| "s1zoom_4/tile_#{x}_0.jpg" }
 
       it "issues the files up to the total, across several requests" do
-        expect(operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1), user_id: user.id)).to be_success
-        expect(operation.call(upload_ulid: upload.ulid, filenames: tiles(2..2), user_id: user.id)).to be_success
+        expect(operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1), actor:)).to be_success
+        expect(operation.call(upload_ulid: upload.ulid, filenames: tiles(2..2), actor:)).to be_success
         expect(key_repo.count(upload_id: upload.id)).to eq(3)
       end
 
       it "rejects a request that would go over the total and records nothing from it" do
-        operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1), user_id: user.id)
+        operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1), actor:)
 
-        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(2..3), user_id: user.id)
+        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(2..3), actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:unprocessable_entity)
@@ -66,16 +67,16 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
       end
 
       it "does not count a file that is asked for again" do
-        operation.call(upload_ulid: upload.ulid, filenames: tiles(0..2), user_id: user.id)
+        operation.call(upload_ulid: upload.ulid, filenames: tiles(0..2), actor:)
 
-        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(0..2), user_id: user.id)
+        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(0..2), actor:)
 
         expect(result).to be_success
         expect(key_repo.count(upload_id: upload.id)).to eq(3)
       end
 
       it "counts a filename repeated in one request once" do
-        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1) + tiles(0..1), user_id: user.id)
+        result = operation.call(upload_ulid: upload.ulid, filenames: tiles(0..1) + tiles(0..1), actor:)
 
         expect(result).to be_success
         expect(key_repo.count(upload_id: upload.id)).to eq(2)
@@ -84,7 +85,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
 
     context "when the upload does not exist" do
       it "returns a not_found failure" do
-        result = operation.call(upload_ulid: "nonexistent", filenames:, user_id: user.id)
+        result = operation.call(upload_ulid: "nonexistent", filenames:, actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:not_found)
@@ -92,13 +93,28 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
     end
 
     context "when the upload belongs to another user" do
-      let(:other_user) { Factory[:user, name: "otheruser"] }
+      let(:other) { PastaAtlas::Actor::SignedIn[user: Factory[:user, name: "otheruser"]] }
 
-      it "returns a forbidden failure" do
-        result = operation.call(upload_ulid: upload.ulid, filenames:, user_id: other_user.id)
+      it "returns a not_found failure" do
+        result = operation.call(upload_ulid: upload.ulid, filenames:, actor: other)
 
-        expect(result).to be_failure
-        expect(result.failure).to eq(:forbidden)
+        expect(result.failure).to eq(:not_found)
+      end
+
+      it "returns a not_found failure for an upload that is not pending, without telling its state" do
+        upload_event_repo.create(upload_id: upload.id, event_type: "complete", occurred_at: Time.now + 1)
+
+        result = operation.call(upload_ulid: upload.ulid, filenames:, actor: other)
+
+        expect(result.failure).to eq(:not_found)
+      end
+    end
+
+    context "when the actor is anonymous" do
+      it "returns a not_found failure" do
+        result = operation.call(upload_ulid: upload.ulid, filenames:, actor: PastaAtlas::Actor::Anonymous[])
+
+        expect(result.failure).to eq(:not_found)
       end
     end
 
@@ -108,7 +124,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::IssuePresignedPosts, :db do
       before { upload_event_repo.create(upload_id: upload.id, event_type: "complete", occurred_at: Time.now + 1) }
 
       it "returns an unprocessable failure" do
-        result = operation.call(upload_ulid: upload.ulid, filenames:, user_id: user.id)
+        result = operation.call(upload_ulid: upload.ulid, filenames:, actor:)
 
         expect(result).to be_failure
         expect(result.failure).to eq(:unprocessable_entity)

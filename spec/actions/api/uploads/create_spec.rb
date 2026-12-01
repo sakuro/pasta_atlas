@@ -2,9 +2,10 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
   let(:create_upload) { instance_double(PastaAtlas::Operations::Uploads::Create) }
-  let(:guest) { double("User", id: 99) }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user: double("User", id: 1)] }
+  let(:actor_resolver) { instance_double(PastaAtlas::Resolvers::ActorResolver, call: actor) }
   let(:action) do
-    PastaAtlas::Actions::API::Uploads::Create.new(create_upload:, guest:)
+    PastaAtlas::Actions::API::Uploads::Create.new(create_upload:, actor_resolver:)
   end
 
   let(:session) { {"rack.session" => {"user_id" => 1}} }
@@ -16,11 +17,13 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
   let(:generation) { double("Generation", ulid: "01GEN") }
   let(:map) { double("Map", ulid: "01MAP") }
 
-  context "when no session" do
-    it "returns 403" do
+  context "when the operation asks to sign in" do
+    before { allow(create_upload).to receive(:call).and_return(Failure(:unauthorized)) }
+
+    it "returns 401" do
       response = action.call({"rack.session" => {}}.merge(action_params))
 
-      expect(response.status).to eq(403)
+      expect(response.status).to eq(401)
       expect(response).to conform_to_openapi("POST /api/v1/uploads")
     end
   end
@@ -46,6 +49,12 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
         action.call(session.merge(metadata:, total_image_count: 5, display_name: "My Map"))
 
         expect(create_upload).to have_received(:call).with(hash_including(metadata:))
+      end
+
+      it "passes the actor to the operation" do
+        action.call(session.merge(action_params))
+
+        expect(create_upload).to have_received(:call).with(hash_including(actor:))
       end
 
       it "passes the display name to the operation" do

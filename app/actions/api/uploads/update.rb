@@ -17,7 +17,7 @@ module PastaAtlas
 
             result = update_status.call(
               upload_ulid: request.params[:ulid],
-              user_id: current_user_id(request)
+              actor: current_actor(request)
             )
 
             case result

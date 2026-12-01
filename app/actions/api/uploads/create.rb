@@ -37,10 +37,8 @@ module PastaAtlas
 
           def handle(request, response)
             halt :bad_request unless request.params.valid?
-            halt :forbidden if current_user_id(request) == guest_user_id
-
             result = create_upload.call(
-              user_id: current_user_id(request),
+              actor: current_actor(request),
               metadata: request.params[:metadata].to_h,
               total_image_count: request.params[:total_image_count],
               display_name: request.params[:display_name].strip

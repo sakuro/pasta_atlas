@@ -29,12 +29,6 @@ RSpec.describe PastaAtlas::Operations::Maps::FindOrCreate, :db do
 
         expect(result.value!).to have_attributes(id: existing_map.id, display_name: "Second")
       end
-
-      it "keeps the display name when the user may not rename" do
-        result = operation.call(user_id: user.id, mapshot_map_id: "abc123", display_name: "Second", update_display_name_on_conflict: false)
-
-        expect(result.value!).to have_attributes(id: existing_map.id, display_name: "First")
-      end
     end
   end
 end

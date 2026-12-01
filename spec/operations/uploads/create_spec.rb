@@ -7,12 +7,22 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
   let(:s3_client) { Hanami.app["s3.client"] }
 
   let(:user) { Factory[:user, name: "testuser"] }
+  let(:actor) { PastaAtlas::Actor::SignedIn[user:] }
   let(:metadata) { {"map_id" => "ae8ec3ab", "unique_id" => "550f41a9", "tick" => 1000} }
 
   describe "#call" do
+    context "when the actor is anonymous" do
+      it "returns an unauthorized failure before creating a map" do
+        result = operation.call(actor: PastaAtlas::Actor::Anonymous[], metadata:, total_image_count: 5, display_name: "My Map")
+
+        expect(result.failure).to eq(:unauthorized)
+        expect(map_repo.find_by_user_and_mapshot_id(user_id: user.id, mapshot_map_id: "ae8ec3ab")).to be_nil
+      end
+    end
+
     context "when no generation exists" do
       it "creates a generation and pending upload" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")
 
         expect(result).to be_success
         upload = result.value![:upload]
@@ -21,7 +31,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       end
 
       it "records the size of mapshot.json as the metadata bytes" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")
 
         expect(result.value![:upload].metadata_bytes).to eq(metadata.to_json.bytesize)
       end
@@ -32,11 +42,11 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       let(:operation) { PastaAtlas::Operations::Uploads::Create.new(settings:) }
 
       it "accepts an upload at the limit" do
-        expect(operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")).to be_success
+        expect(operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")).to be_success
       end
 
       it "rejects an upload above the limit before creating a map" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 6, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 6, display_name: "My Map")
 
         expect(result.failure).to eq([:invalid, "error-too-many-images"])
         expect(map_repo.find_by_user_and_mapshot_id(user_id: user.id, mapshot_map_id: "ae8ec3ab")).to be_nil
@@ -57,7 +67,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       before { Factory[:upload_event, upload: existing_upload, event_type: "pending"] }
 
       it "returns the existing upload" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")
 
         expect(result).to be_success
         expect(result.value![:upload].id).to eq(existing_upload.id)
@@ -81,7 +91,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       end
 
       it "returns a conflict failure" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")
 
         expect(result).to be_failure
         expect(result.failure).to eq(:conflict)
@@ -95,7 +105,7 @@ RSpec.describe PastaAtlas::Operations::Uploads::Create, :db do
       end
 
       it "returns an S3 error failure and rolls back the generation" do
-        result = operation.call(user_id: user.id, metadata:, total_image_count: 5, display_name: "My Map")
+        result = operation.call(actor:, metadata:, total_image_count: 5, display_name: "My Map")
 
         expect(result).to be_failure
         expect(result.failure).to eq(:s3_error)
