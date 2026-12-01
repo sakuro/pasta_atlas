@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { deleteUser } from "../../lib/api/client";
+import { deleteUser, sessionEnded } from "../../lib/api/client";
 import "../../lib/l10n";
 
 export const UserDangerTab = (props: { userName: string; onError?: (msgKey: string) => void }) => {
@@ -11,14 +11,14 @@ export const UserDangerTab = (props: { userName: string; onError?: (msgKey: stri
     if (confirmValue() !== props.userName) return;
     setSubmitting(true);
     try {
-      const { data } = await deleteUser({
+      const { data, response } = await deleteUser({
         path: { user_name: props.userName },
         body: { confirm_user_name: confirmValue() },
       });
       if (data) {
         // The server clears the session; reload so the page gets a fresh CSRF token.
         window.location.assign(data.redirect_to);
-      } else {
+      } else if (!sessionEnded(response)) {
         props.onError?.("error-unknown");
       }
     } finally {

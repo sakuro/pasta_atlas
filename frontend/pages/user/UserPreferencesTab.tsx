@@ -1,7 +1,7 @@
 import { createMemo, createSignal, Errored, For, Loading, onSettled, Show } from "solid-js";
 import { l10n, SUPPORTED_LOCALES } from "../../lib/l10n";
 import { applyPreferences, lang } from "../../lib/display-settings";
-import { showPreferences, updatePreferences } from "../../lib/api/client";
+import { sessionEnded, showPreferences, updatePreferences } from "../../lib/api/client";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
 
@@ -88,7 +88,7 @@ export const UserPreferencesTab = (props: {
     const relTs = relativeTimestamps();
     try {
       const timezone = (formData.get("timezone") as string) || null;
-      const { data } = await updatePreferences({
+      const { data, response } = await updatePreferences({
         path: { user_name: props.userName },
         body: { timezone, locale: (formData.get("locale") as string) || null, relative_timestamps: relTs },
       });
@@ -96,7 +96,7 @@ export const UserPreferencesTab = (props: {
         applyPreferences(data.locale, timezone, relTs);
         l10n.onChange();
         props.onSuccess?.();
-      } else {
+      } else if (!sessionEnded(response)) {
         props.onError?.("error-unknown");
       }
     } finally {

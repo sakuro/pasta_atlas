@@ -14,6 +14,10 @@ export const errorKey = (error: unknown): string | undefined =>
     ? error.error
     : undefined;
 
+// A 401 is told to the user once, by the layout (see session-events), so callers that show their own
+// error skip it.
+export const sessionEnded = (response: Response | undefined): boolean => response?.status === 401;
+
 // The generated client sends relative URLs; a Request needs an absolute URL outside the browser (Vitest).
 client.setConfig({ baseUrl: window.location.origin });
 

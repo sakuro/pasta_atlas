@@ -1,5 +1,5 @@
 import { createSignal, onSettled, Show } from "solid-js";
-import { createAvatarPresignedPost, deleteAvatar } from "../../lib/api/client";
+import { createAvatarPresignedPost, deleteAvatar, sessionEnded } from "../../lib/api/client";
 import "../../lib/l10n";
 import { Spinner } from "../../components/Spinner";
 
@@ -122,6 +122,10 @@ export const AvatarUpload = (props: Props) => {
     setState({ type: "uploading", previewUrl: null });
     const { response } = await deleteAvatar({ path: { user_name: props.userName } });
     if (response?.ok) return true;
+    if (sessionEnded(response)) {
+      setState({ type: "idle" });
+      return false;
+    }
     setState({
       type: "error",
       error: response
@@ -143,6 +147,11 @@ export const AvatarUpload = (props: Props) => {
       body: { content_type: contentType },
     });
     if (!data) {
+      if (sessionEnded(response)) {
+        URL.revokeObjectURL(previewUrl);
+        setState({ type: "idle" });
+        return null;
+      }
       setState({
         type: "error",
         error: response

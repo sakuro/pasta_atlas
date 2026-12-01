@@ -1,6 +1,6 @@
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
 import { AvatarUpload, type AvatarUploadRef } from "./AvatarUpload";
-import { errorKey, showProfile, updateProfile } from "../../lib/api/client";
+import { errorKey, sessionEnded, showProfile, updateProfile } from "../../lib/api/client";
 import "../../lib/l10n";
 import { SpinnerBlock } from "../../components/SpinnerBlock";
 import { ErrorNotification } from "../../components/ErrorNotification";
@@ -38,7 +38,7 @@ export const UserProfileTab = (props: {
       const avatarResult = avatarRef ? await avatarRef.prepareForSubmit() : null;
       if (avatarResult === false) return;
 
-      const { data, error } = await updateProfile({
+      const { data, error, response } = await updateProfile({
         path: { user_name: props.userName },
         body: {
           display_name: displayName(),
@@ -48,7 +48,7 @@ export const UserProfileTab = (props: {
       if (data) {
         setSavedAvatarUrl(data.avatar_url);
         props.onSuccess?.({ displayName: data.display_name, avatarUrl: data.avatar_url });
-      } else {
+      } else if (!sessionEnded(response)) {
         props.onError?.(errorKey(error) ?? "error-unknown");
       }
     } finally {
