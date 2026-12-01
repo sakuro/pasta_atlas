@@ -2,6 +2,8 @@ import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "sol
 import { useNavigate } from "@solidjs/router";
 import { SpinnerBlock } from "../components/SpinnerBlock";
 import { ErrorNotification } from "../components/ErrorNotification";
+import { CountedTextField } from "../components/CountedTextField";
+import { NAME_RULE, validate } from "../lib/text-rules";
 import { errorKey, getPendingRegistration, register, sessionEnded } from "../lib/api/client";
 
 const RedirectHome = () => {
@@ -74,36 +76,20 @@ export const RegistrationPage = () => {
                           <span data-l10n-id="registration-username" />
                         </span>
                       </label>
-                      <div class="field has-addons mb-0">
-                        <p class="control">
-                          <span class="button is-static">@</span>
-                        </p>
-                        <div class="control is-expanded">
-                          <input
-                            class="input"
-                            type="text"
-                            id="name"
-                            name="name"
-                            value={nameValue()}
-                            onInput={(e) => setNameValue(e.currentTarget.value)}
-                            pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,13}[a-zA-Z0-9]|[a-zA-Z0-9]"
-                            maxlength="15"
-                            required
-                            autofocus
-                          />
-                        </div>
-                        <div class="control">
-                          <span
-                            class={[
-                              "button is-static",
-                              nameValue().length >= 15 ? "has-text-danger" : "has-text-grey-light",
-                            ]}
-                          >
-                            {nameValue().length} / 15
-                          </span>
-                        </div>
-                      </div>
-                      <p class="help" data-l10n-id="registration-username-help" />
+                      <CountedTextField
+                        rule={NAME_RULE}
+                        value={nameValue()}
+                        onInput={(value) => setNameValue(value)}
+                        id="name"
+                        name="name"
+                        autofocus
+                        help="registration-username-help"
+                        before={
+                          <p class="control">
+                            <span class="button is-static">@</span>
+                          </p>
+                        }
+                      />
                     </div>
                     <div class="field">
                       <p>
@@ -130,7 +116,11 @@ export const RegistrationPage = () => {
                     </div>
                     <div class="field">
                       <div class="control">
-                        <button class="button is-primary" type="submit" disabled={submitting()}>
+                        <button
+                          class="button is-primary"
+                          type="submit"
+                          disabled={submitting() || validate(NAME_RULE, nameValue()).error !== null}
+                        >
                           <span class="icon">
                             <i class="fa-solid fa-user-plus" />
                           </span>
