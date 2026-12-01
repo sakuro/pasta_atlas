@@ -19,7 +19,7 @@ module PastaAtlas
             halt :not_found unless page_dir
 
             locale = locale_resolver.call(
-              user_id: current_user_id(request),
+              actor: current_actor(request),
               accept_language: request.env["HTTP_ACCEPT_LANGUAGE"]
             )
             content_path = resolve_content_path(page_dir, locale)

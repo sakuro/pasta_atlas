@@ -115,7 +115,7 @@ Repositories are the only code that talks to the database; operations, actions a
 - `find_*` returns the record or `nil`. The bang version (`find_by_id!`) raises `ROM::TupleCountMismatchError` and is for records that must exist, such as the parent of a foreign key. A caller that can meet an unknown id (a value from the session, for instance) uses the version without the bang.
 - Creates, updates and deletes use ROM commands (`command(:create)`, `command(:update)`, `command(:delete)`). A `dataset` is used only for what a command cannot express: `INSERT ... ON CONFLICT` (`find_or_create_by_*`, `create_many`) and aggregates. Each such call says why in a comment. A `find_or_create_by_*` never changes an existing row; changing one is a separate `update_*` call (see `Operations::Maps::FindOrCreate`).
 - A query that joins several tables lives in the relation of the table it starts from (`Relations::Uploads#stale_incomplete_rows`); the repository turns the rows into a value object (`Values::StaleUpload`). Listings that need another relation's join (`MapRepo#list_with_complete_generation*`) are the exception.
-- `PastaAtlas::SystemUsers` defines the accounts the seeds create (`guest`, `compilatron`) and the reserved names (those two, `api`, `admin`). `config/db/seeds.rb` is idempotent and uses the repositories.
+- `PastaAtlas::SystemUsers` defines the accounts the seeds create (`compilatron`) and the reserved names (`compilatron`, `api`, `admin`, `guest`). `config/db/seeds.rb` is idempotent and uses the repositories.
 
 ## Why not slices
 

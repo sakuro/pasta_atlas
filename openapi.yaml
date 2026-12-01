@@ -17,12 +17,12 @@ paths:
       operationId: getCurrentAuth
       summary: The current user and preferences, for the SPA on load
       description: >-
-        A guest gets user null, a null locale and timezone, and relative_timestamps false. A session
-        whose user no longer exists is
-        cleared of the user and answered as a guest.
+        Without a signed-in user, user is null, the locale and timezone are null, and
+        relative_timestamps is false. A session whose user no longer exists is cleared of the user
+        and answered the same way.
       responses:
         "200":
-          description: The current user, or null for a guest
+          description: The current user, or null when not signed in
           content:
             application/json:
               schema:
@@ -491,7 +491,7 @@ paths:
                   user:
                     $ref: "#/components/schemas/UserInfo"
         "404":
-          description: The user does not exist or is a system account (guest or compilatron)
+          description: The user does not exist or is a system account
     delete:
       operationId: deleteUser
       summary: Deletes the own account, queues the S3 prefixes of its maps and avatar for cleanup and clears the session
@@ -628,7 +628,7 @@ paths:
                     items:
                       $ref: "#/components/schemas/MapSummary"
         "404":
-          description: The user does not exist or is a system account (guest or compilatron)
+          description: The user does not exist or is a system account
   /api/v1/users/{user_name}/preferences:
     parameters:
       - $ref: "#/components/parameters/UserName"

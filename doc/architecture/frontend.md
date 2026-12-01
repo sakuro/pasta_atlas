@@ -33,7 +33,7 @@ Changing the generation removes `s`, `x`, `y` and `z`.
 
 ## Application shell
 
-`AppLayout` wraps all routes. It renders the fixed navbar (upload buttons, disabled for guests; `NavAuthMenu`), the route content, and the fixed footer. Content is replaced by a spinner until the initial `GET /api/v1/auth/current` response has arrived.
+`AppLayout` wraps all routes. It renders the fixed navbar (upload buttons, disabled when signed out; `NavAuthMenu`), the route content, and the fixed footer. Content is replaced by a spinner until the initial `GET /api/v1/auth/current` response has arrived.
 
 ## Pages
 
@@ -47,7 +47,7 @@ Changing the generation removes `s`, `x`, `y` and `z`.
 
 ## Contexts
 
-- `AuthContext` provides `currentUser()` (`undefined` while loading, `null` for guests, otherwise `{ name, display_name, avatar_url }`), `refetch()` and `updateCurrentUser(patch)`. A failed request is treated as a guest. The response's locale, timezone and relative-timestamp preferences are applied through `lib/display-settings.ts`.
+- `AuthContext` provides `currentUser()` (`undefined` while loading, `null` when signed out, otherwise `{ name, display_name, avatar_url }`), `refetch()` and `updateCurrentUser(patch)`. A failed request is treated as signed out. The response's locale, timezone and relative-timestamp preferences are applied through `lib/display-settings.ts`.
 - `ToastContext` provides `showToast(l10nId, type?)`; `type` is `success` (default), `danger`, `warning` or `info`. Toasts disappear after 5 seconds.
 
 ## Map viewer

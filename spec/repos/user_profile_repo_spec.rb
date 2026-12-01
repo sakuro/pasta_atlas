@@ -6,9 +6,9 @@ RSpec.describe PastaAtlas::Repos::UserProfileRepo, :db do
 
   describe "#find_or_create_by_user_id" do
     it "creates the profile" do
-      profile = repo.find_or_create_by_user_id(user_id: user.id, display_name: "Guest", avatar_s3_key: "guest/avatar/guest.png")
+      profile = repo.find_or_create_by_user_id(user_id: user.id, display_name: "Compilatron", avatar_s3_key: "compilatron/avatar/compilatron.png")
 
-      expect(profile).to have_attributes(user_id: user.id, display_name: "Guest", avatar_s3_key: "guest/avatar/guest.png")
+      expect(profile).to have_attributes(user_id: user.id, display_name: "Compilatron", avatar_s3_key: "compilatron/avatar/compilatron.png")
     end
 
     it "keeps an existing profile as it is" do

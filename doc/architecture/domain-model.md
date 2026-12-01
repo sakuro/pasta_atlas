@@ -26,7 +26,7 @@ erDiagram
 |---|---|
 | name | unique; used as URL slug (e.g. `/@wube`) |
 
-The seeds create two system users, `guest` and `compilatron`, and the names `guest`, `api`, `admin` and `compilatron` are reserved. `guest` is shared by all unauthenticated requests and cannot upload, rename or delete maps. System users have no public profile.
+The seeds create the system user `compilatron`, and the names `compilatron`, `api`, `admin` and `guest` are reserved. System users have no public profile.
 
 ### UserProfile
 

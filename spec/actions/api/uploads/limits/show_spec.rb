@@ -2,8 +2,7 @@
 
 RSpec.describe PastaAtlas::Actions::API::Uploads::Limits::Show do
   let(:show_limits) { instance_double(PastaAtlas::Operations::Uploads::Limits::Show) }
-  let(:guest) { double("User", id: 99) }
-  let(:action) { PastaAtlas::Actions::API::Uploads::Limits::Show.new(show_limits:, guest:) }
+  let(:action) { PastaAtlas::Actions::API::Uploads::Limits::Show.new(show_limits:) }
 
   before do
     allow(show_limits).to receive(:call).and_return(Success({max_image_bytes: 1234, max_image_count: 56}))
