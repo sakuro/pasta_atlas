@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { createMemo, createUniqueId, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { type TextRule, validate } from "../lib/text-rules";
 import "./CountedTextField.css";
@@ -34,9 +34,11 @@ export const CountedTextField = (props: CountedTextFieldProps) => {
     "help",
     "errorPlacement"
   );
-  const result = () => validate(props.rule, props.value);
+  const result = createMemo(() => validate(props.rule, props.value));
   // The blank error is left to the disabled submit button, so an untouched field shows no error.
   const shownError = () => (result().error === props.rule.blankError ? null : result().error);
+  const descriptionId = createUniqueId();
+  const described = () => shownError() !== null || props.help !== undefined;
 
   return (
     <div class="counted-text-field">
@@ -45,9 +47,11 @@ export const CountedTextField = (props: CountedTextFieldProps) => {
         <div class={["control", { "is-expanded": props.expanded ?? true }]}>
           <input
             {...inputProps}
-            class={["input", { "is-small": props.size === "small" }]}
+            class={["input", { "is-small": props.size === "small", "is-danger": shownError() !== null }]}
             type="text"
             dir="auto"
+            aria-invalid={shownError() !== null ? "true" : undefined}
+            aria-describedby={described() ? descriptionId : undefined}
             value={props.value}
             onInput={(e) => props.onInput(e.currentTarget.value)}
           />
@@ -67,11 +71,12 @@ export const CountedTextField = (props: CountedTextFieldProps) => {
       </div>
       {shownError() ? (
         <p
+          id={descriptionId}
           class={["help is-danger", { "is-floating": props.errorPlacement === "overlay" }]}
           data-l10n-id={shownError()}
         />
       ) : props.help ? (
-        <p class="help" data-l10n-id={props.help} />
+        <p id={descriptionId} class="help" data-l10n-id={props.help} />
       ) : null}
     </div>
   );
