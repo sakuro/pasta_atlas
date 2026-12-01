@@ -11,11 +11,8 @@ module PastaAtlas
             verify_avatar_upload: "operations.user.avatar.verify_upload"
           ]
 
-          DISPLAY_NAME_MAX_GRAPHEME_CLUSTERS = 30
-          private_constant :DISPLAY_NAME_MAX_GRAPHEME_CLUSTERS
-
           def call(user:, display_name:, avatar_s3_key:)
-            step validate_display_name(display_name)
+            display_name = step validate_display_name(display_name)
             # Verified before anything is written, so that a rejected avatar does not leave the display name changed.
             step verify_avatar(user, avatar_s3_key)
             user_profile_repo.update_profile(user.id, display_name: display_name.empty? ? nil : display_name)
@@ -24,11 +21,8 @@ module PastaAtlas
           end
 
           private def validate_display_name(name)
-            return Success() if name.empty?
-            return Failure([:invalid, "error-profile-display-name-too-long"]) if grapheme_clusters_exceed?(name, DISPLAY_NAME_MAX_GRAPHEME_CLUSTERS)
-            return Failure([:invalid, "error-profile-display-name-invalid-chars"]) if name.match?(DISALLOWED_CHARS)
-
-            Success()
+            result = TextRules::DISPLAY_NAME.validate(name)
+            result.error ? Failure([:invalid, result.error]) : Success(result.normalized)
           end
 
           private def verify_avatar(user, s3_key)

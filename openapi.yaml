@@ -773,9 +773,9 @@ paths:
               properties:
                 display_name:
                   description: >-
-                    At most 30 grapheme clusters; no control characters, no whitespace other than a plain
-                    space and no format characters other than ZWJ and variation selectors (the same rule as
-                    map names). Empty clears it.
+                    Unicode whitespace at the edges is removed; at most 30 grapheme clusters; no control
+                    characters, line or paragraph separators, and no format characters other than ZWNJ, ZWJ
+                    and variation selectors (the same rule as map names). Empty clears it.
                   type: string
                 avatar_s3_key:
                   description: >-
