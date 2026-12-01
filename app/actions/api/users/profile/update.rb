@@ -14,11 +14,12 @@ module PastaAtlas
 
             params do
               required(:user_name).filled(:string)
-              required(:display_name).filled(:string)
+              required(:display_name).value(:string)
               optional(:avatar_s3_key).maybe(:string)
             end
 
             def handle(request, response)
+              halt :bad_request unless request.params.valid?
               result = authorize_user.call(
                 actor: current_actor(request),
                 user_name: request.params[:user_name],
@@ -30,7 +31,7 @@ module PastaAtlas
               in Success(user)
                 case update_profile.call(
                   user:,
-                  display_name: request.params[:display_name].to_s,
+                  display_name: request.params[:display_name],
                   avatar_s3_key: request.params[:avatar_s3_key].to_s
                 )
                 in Failure(:invalid, error)

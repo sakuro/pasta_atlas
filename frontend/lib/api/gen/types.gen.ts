@@ -257,7 +257,7 @@ export type UpdateMapNameData = {
 
 export type UpdateMapNameErrors = {
   /**
-   * The body is not valid JSON
+   * The body is not valid JSON, or display_name is missing or not a string
    */
   400: unknown;
   /**
@@ -948,7 +948,7 @@ export type UpdateProfileData = {
 
 export type UpdateProfileErrors = {
   /**
-   * The body is not valid JSON (the fields are not validated otherwise)
+   * The body is not valid JSON, or display_name is missing or not a string
    */
   400: unknown;
   /**

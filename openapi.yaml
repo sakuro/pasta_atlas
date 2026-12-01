@@ -182,7 +182,7 @@ paths:
                   display_name:
                     type: string
         "400":
-          description: The body is not valid JSON
+          description: The body is not valid JSON, or display_name is missing or not a string
         "401":
           description: Not signed in
         "403":
@@ -799,7 +799,7 @@ paths:
                   avatar_url:
                     type: [string, "null"]
         "400":
-          description: The body is not valid JSON (the fields are not validated otherwise)
+          description: The body is not valid JSON, or display_name is missing or not a string
         "401":
           description: Not signed in
         "403":
