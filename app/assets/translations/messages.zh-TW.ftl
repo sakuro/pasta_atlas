@@ -25,6 +25,7 @@ surface-aquilo = 阿魁洛星
 ## Errors
 error-load-failed = 資料載入失敗。
 error-session-ended = 工作階段已結束，請重新登入。
+error-unknown = 發生錯誤，請再試一次。
 error-user-not-found = 找不到該使用者。
 error-map-not-found = 找不到該地圖。
 error-page-not-found = 找不到該頁面。
@@ -54,6 +55,7 @@ error-username-too-long = 使用者名稱不得超過 15 個字元。
 error-username-invalid-chars = 使用者名稱只能包含英文字母、數字、連字號和底線，且開頭與結尾必須為英文字母或數字。
 error-username-reserved = 此使用者名稱已被保留。
 error-username-taken = 此使用者名稱已被使用。
+error-terms-required = 請同意服務條款。
 
 ### User Account
 

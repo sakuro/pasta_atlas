@@ -25,6 +25,7 @@ surface-aquilo = Aquilo
 ## Errors
 error-load-failed = Failed to load data.
 error-session-ended = Your session has ended. Please sign in again.
+error-unknown = Something went wrong. Please try again.
 error-user-not-found = User not found.
 error-map-not-found = Map not found.
 error-page-not-found = Page not found.
@@ -54,6 +55,7 @@ error-username-too-long = Username must be 15 characters or fewer.
 error-username-invalid-chars = Username may only contain letters, numbers, hyphens, and underscores, and must start and end with a letter or number.
 error-username-reserved = That username is reserved.
 error-username-taken = That username is already taken.
+error-terms-required = Please agree to the terms of service.
 
 ### User Account
 

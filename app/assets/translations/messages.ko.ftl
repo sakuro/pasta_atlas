@@ -25,6 +25,7 @@ surface-aquilo = 아퀼로
 ## Errors
 error-load-failed = 데이터를 불러오는 데 실패했습니다.
 error-session-ended = 세션이 종료되었습니다. 다시 로그인해 주세요.
+error-unknown = 오류가 발생했습니다. 다시 시도해 주세요.
 error-user-not-found = 사용자를 찾을 수 없습니다.
 error-map-not-found = 지도를 찾을 수 없습니다.
 error-page-not-found = 페이지를 찾을 수 없습니다.
@@ -54,6 +55,7 @@ error-username-too-long = 사용자 이름은 15자 이하여야 합니다.
 error-username-invalid-chars = 사용자 이름에는 영문자, 숫자, 하이픈, 밑줄만 사용할 수 있으며, 첫 글자와 마지막 글자는 영문자 또는 숫자여야 합니다.
 error-username-reserved = 해당 사용자 이름은 사용할 수 없습니다.
 error-username-taken = 해당 사용자 이름은 이미 사용 중입니다.
+error-terms-required = 이용약관에 동의해 주세요.
 
 ### User Account
 
