@@ -10,7 +10,7 @@ module PastaAtlas
 
     class Anonymous
       def signed_in? = false
-      def signed_in_as?(_user_id) = false
+      def signed_in_as?(_id) = false
     end
 
     class SignedIn
