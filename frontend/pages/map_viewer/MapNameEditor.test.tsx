@@ -10,6 +10,7 @@ describe("MapNameEditor", () => {
   afterEach(() => {
     dispose?.();
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
 
   const mount = (canRename: boolean): HTMLElement => {
@@ -76,5 +77,55 @@ describe("MapNameEditor", () => {
     expect(container.querySelector(".help.is-danger")?.getAttribute("data-l10n-id")).toBe(
       "error-map-name-invalid-chars"
     );
+  });
+
+  const startEditing = async (): Promise<{ container: HTMLElement; input: HTMLInputElement }> => {
+    const container = mount(true);
+    container.querySelector<HTMLButtonElement>('[data-l10n-id="map-name-edit-button"]')?.click();
+    await vi.waitFor(() => expect(container.querySelector("input")).not.toBeNull());
+    return { container, input: container.querySelector("input")! };
+  };
+
+  const press = (input: HTMLInputElement, key: string, isComposing: boolean, keyCode = 0) =>
+    input.dispatchEvent(new KeyboardEvent("keydown", { key, isComposing, keyCode, bubbles: true }));
+
+  // Updates and the save request run asynchronously, so a check that nothing happened waits for them first.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it("does not save when Enter confirms an input method conversion", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({ display_name: "Nauvis" }, { status: 200 }));
+    const { input } = await startEditing();
+
+    press(input, "Enter", true);
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    press(input, "Enter", false);
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+  });
+
+  it("keeps editing when Escape ends an input method composition", async () => {
+    const { container, input } = await startEditing();
+
+    press(input, "Escape", true);
+    await settle();
+    expect(container.querySelector("input")).not.toBeNull();
+
+    press(input, "Escape", false);
+    await vi.waitFor(() => expect(container.querySelector("input")).toBeNull());
+  });
+
+  it("does not save on the Enter that Safari sends after a conversion ends", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json({ display_name: "Nauvis" }, { status: 200 }));
+    const { input } = await startEditing();
+
+    press(input, "Enter", false, 229);
+    await settle();
+
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
