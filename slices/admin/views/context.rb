@@ -18,7 +18,11 @@ module Admin
 
       def current_section?(path) = request.path == path || request.path.start_with?("#{path}/")
 
-      def format_date(time) = time&.utc&.strftime("%Y-%m-%d")
+      def format_date(time)
+        return unless time
+
+        time.utc.strftime("%Y-%m-%d")
+      end
 
       # The SVG is markup, not text: it must not be escaped.
       def icon(name, size: 16) = Hanami::View::HTML::SafeString.new(Icons.svg(name, size:))
