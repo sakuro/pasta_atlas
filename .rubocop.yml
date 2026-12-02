@@ -85,3 +85,6 @@ Style/Documentation:
 
 Style/DocumentationMethod:
   Enabled: false
+
+Style/HashLookupMethod:
+  Enabled: false

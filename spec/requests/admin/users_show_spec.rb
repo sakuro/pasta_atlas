@@ -59,15 +59,21 @@ RSpec.describe "Admin user page", :db, type: :request do
 
   it "names each provider once as text, and leaves out the title of a decorative icon" do
     Factory[:credential, user_id: alice.id, provider: "discord"]
-    Factory[:credential, user_id: alice.id, provider: "foo"]
+    Factory[:credential, user_id: alice.id, provider: "steam"]
 
     get "/admin/users/alice"
 
     # The delete dialog lists the providers again, as text; the page above it must not.
     body = last_response.body.split("<dialog").first
     expect(body.scan("discord").size).to be(1)
-    expect(body.scan("foo").size).to be(1)
+    expect(body.scan("steam").size).to be(1)
     expect(body).not_to include(%(title="discord"))
+  end
+
+  it "fails for a provider that has no icon, so that a new provider is not left out unnoticed" do
+    Factory[:credential, user_id: alice.id, provider: "foo"]
+
+    expect { get "/admin/users/alice" }.to raise_error(KeyError, /foo/)
   end
 
   it "renders without a join date when the profile is gone" do
