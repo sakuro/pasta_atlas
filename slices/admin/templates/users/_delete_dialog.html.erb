@@ -1,0 +1,26 @@
+<button class="button is-danger" type="button" commandfor="delete-dialog" command="show-modal">
+  <%= icon(:trash) %><span>Delete user…</span>
+</button>
+
+<dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+  <form class="box" method="post" action="<%= user_path(user.name) %>">
+    <input type="hidden" name="_method" value="delete">
+    <h2 class="title is-5" id="delete-dialog-title">Delete <%= user.name %>?</h2>
+    <p class="mb-3">This deletes the user and everything below. It cannot be undone.</p>
+    <ul class="mb-4">
+      <li><%= user.maps.size %> <%= user.maps.size == 1 ? "map" : "maps" %> (<%= user.generation_total %> <%= user.generation_total == 1 ? "generation" : "generations" %>)</li>
+      <li>the profile, the avatar and the settings</li>
+      <li>the sign-in methods<% unless user.credentials.empty? %>: <%= user.credentials.map(&:provider).join(", ") %><% end %></li>
+    </ul>
+    <div class="field">
+      <label class="label" for="confirmation">Type <strong><%= user.name %></strong> to confirm</label>
+      <div class="control">
+        <input class="input" id="confirmation" name="confirmation" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      </div>
+    </div>
+    <div class="buttons">
+      <button class="button is-danger" type="submit">Delete user</button>
+      <button class="button" type="button" commandfor="delete-dialog" command="close">Cancel</button>
+    </div>
+  </form>
+</dialog>
