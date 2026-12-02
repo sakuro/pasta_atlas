@@ -6,18 +6,21 @@ The application runs on AWS Lambda behind CloudFront, so no compute or load bala
 
 ## Architecture
 
-```
-Viewer -> CloudFront (app)
-            |- /assets/*  -> S3 (assets, OAC)
-            `- default    -> Lambda Function URL (no auth, secret header)
-                               `- app function (Web Adapter + Puma)
-                                    |- RDS (in VPC)
-                                    `- SQS, OAuth providers (via NAT instance)
+```mermaid
+flowchart LR
+    Viewer --> CF["CloudFront (app)"]
+    CF -->|"/assets/*"| Assets[("S3 assets (OAC)")]
+    CF -->|"default"| URL["Function URL<br/>no auth, secret header"]
+    URL --> App["app function<br/>Web Adapter + Puma"]
+    App --> RDS[("RDS (in VPC)")]
+    App -->|"via NAT instance"| Ext["SQS, OAuth providers"]
 
-Administrator -> local proxy (SigV4) -> Lambda Function URL (AWS_IAM) -> admin function (Web Adapter + Puma)
+    Admin["Administrator"] --> Proxy["local proxy (SigV4)"]
+    Proxy --> AdminURL["Function URL<br/>AWS_IAM"]
+    AdminURL --> AdminFn["admin function<br/>Web Adapter + Puma"]
 
-SQS (s3-cleanup) -> event source mapping -> s3-cleanup function (with DLQ)
-GitHub Actions -> aws lambda invoke -> task function (migrate, seed, delete map)
+    Queue["SQS (s3-cleanup)"] -->|"event source mapping"| Cleanup["s3-cleanup function<br/>(with DLQ)"]
+    GHA["GitHub Actions"] -->|"aws lambda invoke"| Task["task function<br/>migrate, seed, delete map"]
 ```
 
 ## Runtime

@@ -2,9 +2,11 @@
 
 The admin interface is a server-rendered part of the application (`slices/admin`) that runs in its own Lambda function. Nothing public leads to it: no CloudFront distribution, no domain and no shared secret. Administrators reach it through a proxy on their own machine that signs the requests with their AWS credentials.
 
-```
-browser -> 127.0.0.1:7100 (mise run admin:proxy) -- SigV4 --> admin Function URL (AuthType AWS_IAM)
-                                                                 `- admin function (Web Adapter + Puma)
+```mermaid
+flowchart LR
+    Browser --> Proxy["127.0.0.1:7100<br/>mise run admin:proxy"]
+    Proxy -->|"SigV4"| URL["admin Function URL<br/>AuthType AWS_IAM"]
+    URL --> Fn["admin function<br/>Web Adapter + Puma"]
 ```
 
 ## Access control
