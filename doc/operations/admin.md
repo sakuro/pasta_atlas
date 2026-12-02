@@ -35,7 +35,7 @@ role_session_name = <your IAM user name>
 region = ap-northeast-1
 ```
 
-`role_session_name` is required: without it the CLI invents a session name, and the trust policy refuses the role. Then start the proxy with the Function URL of the admin function:
+`role_session_name` is required: without it the CLI invents a session name, and the trust policy refuses the role. A profile that gets the credentials of the role in another way, such as `credential_process` assuming the role with MFA, works as well, as long as the session name is the IAM user name. Then start the proxy with the Function URL of the admin function:
 
 ```bash
 url=$(env -u AWS_ENDPOINT_URL AWS_PROFILE=terraform aws lambda get-function-url-config \
@@ -43,7 +43,7 @@ url=$(env -u AWS_ENDPOINT_URL AWS_PROFILE=terraform aws lambda get-function-url-
 mise run admin:proxy --url "$url"
 ```
 
-`--profile` and `--port` default to `pasta-atlas-admin` and `7100`. The proxy asks for the MFA code, then prints an address with a token; open it in the browser. Stop the proxy with Ctrl-C.
+`--profile` and `--port` default to `pasta-atlas-admin` and `7100`. The proxy first reads the credentials of the profile (a profile with `mfa_serial` asks for the MFA code there), then prints an address with a token; open it in the browser. The token changes at every start, so open the new address after a restart. The proxy renews the credentials shortly before they expire, and the browser shows 502 when that fails, for example because the source of the MFA code is not available. Stop the proxy with Ctrl-C.
 
 The proxy signs for whoever reaches it, so it listens on `127.0.0.1` only. It accepts only requests whose `Host` names it, that carry the cookie exchanged for the token printed at startup, and, when they change something, that come from its own origin. It forwards a short list of request headers, so the browser cannot set the operator. The requirements and the reasons are in `lib/admin_proxy/gate.rb` and `forwarder.rb`.
 
