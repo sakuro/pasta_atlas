@@ -15,7 +15,7 @@ if [ "$usage_env" = production ]; then
   workspace=$(fnox get PRODUCTION_TF_WORKSPACE)
   export TF_WORKSPACE="$workspace"
   # Secrets are resolved here instead of in mise.toml, where every shell prompt would wait for
-  # 1Password.
+  # the secret store.
   args=(fnox exec -- "${args[@]}")
 fi
 

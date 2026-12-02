@@ -20,7 +20,7 @@ flowchart LR
 
 ## Administrators
 
-`admin_iam_user_names` has no default. `fnox.toml` reads it from 1Password as `TF_VAR_admin_iam_user_names`, a note holding an HCL list such as `["alice"]`. The users must already exist and have an MFA device; Terraform only names them in the trust policy. After changing the note, run `fnox daemon clear`, because the fnox daemon caches the old value, and apply.
+`admin_iam_user_names` has no default; set `TF_VAR_admin_iam_user_names` to an HCL list such as `["alice"]` (the project's `fnox.toml` does this for `production`). The users must already exist and have an MFA device; Terraform only names them in the trust policy. The fnox daemon caches resolved values, so run `fnox daemon clear` after changing the value and before applying.
 
 ## Using it
 
