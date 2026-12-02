@@ -8,6 +8,9 @@ module Admin
   # authenticates callers with IAM, so only IAM principals reach the app, and `userArn` says
   # which one.
   module RequestContext
+    HEADER = "HTTP_X_AMZN_REQUEST_CONTEXT"
+    public_constant :HEADER
+
     # @return [Operator, nil] nil when the context carries no IAM caller
     def self.operator(header)
       return nil unless header.is_a?(String)

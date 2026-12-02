@@ -19,8 +19,9 @@ RSpec.describe "Loading the admin slice", type: :request do
     end
   end
 
+  # The loaded slice redirects /admin to the list (302); the unloaded one answers 404.
   it "serves the admin pages when HANAMI_SLICES names the slice" do
-    expect(run_probe("admin")).to eq("slices" => ["admin"], "status" => 200)
+    expect(run_probe("admin")).to eq("slices" => ["admin"], "status" => 302)
   end
 
   it "leaves the slice out when HANAMI_SLICES is not set" do

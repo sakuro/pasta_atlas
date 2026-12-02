@@ -4,8 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pasta Atlas Admin</title>
+    <link rel="stylesheet" href="<%= stylesheet_url %>">
   </head>
   <body>
-    <%= yield %>
+    <div class="columns is-gapless">
+      <aside class="column is-2 has-background-light">
+        <nav class="menu p-4" aria-label="Admin">
+          <p class="menu-label">Pasta Atlas Admin</p>
+          <ul class="menu-list">
+            <li><a href="<%= users_path %>" class="<%= "is-active" if current_section?(users_path) %>"><%= icon(:users) %> Users</a></li>
+          </ul>
+          <p class="menu-label">Signed in as</p>
+          <p class="is-size-7" title="<%= operator.arn %>"><%= operator.name %></p>
+        </nav>
+      </aside>
+      <main class="column p-5">
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

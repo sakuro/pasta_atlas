@@ -6,7 +6,7 @@ module PastaAtlas
 
     # The admin slice is loaded only in the admin function (HANAMI_SLICES); elsewhere there is
     # nothing to mount.
-    slice :admin, at: "/admin" if Hanami.app.slices.keys.any?(:admin)
+    slice :admin, at: Admin::Slice::MOUNT_PATH if Hanami.app.slices.keys.any?(:admin)
 
     get "/up", to: ->(_env) { [200, {"content-type" => "text/plain"}, ["OK"]] }
 

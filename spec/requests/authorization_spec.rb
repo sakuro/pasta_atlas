@@ -20,9 +20,12 @@ RSpec.describe "Authorization of every route", :db, type: :request do
     "GET /@:user_name" => {anonymous: 200, other: 200, owner: 200, missing: 404, system: 404},
     "GET /maps/:map_ulid" => {everyone: 200, missing: 404},
 
-    # The admin slice answers only a caller the IAM-authenticated Function URL identified, which no
-    # actor here is; spec/requests/admin covers the operators.
-    "GET /admin" => {everyone: 403},
+    # The admin pages answer only a caller the IAM-authenticated Function URL identified, which no
+    # actor here is; spec/requests/admin covers the operators. /admin only redirects.
+    "GET /admin" => {everyone: 302},
+    "GET /admin/users" => {everyone: 403},
+    "GET /admin/users/:name" => {everyone: 403},
+    "DELETE /admin/users/:name" => {everyone: 403},
 
     "GET /api/v1/auth/current" => {everyone: 200},
     # Answers from session[:pending_auth], which no actor has.
@@ -126,6 +129,7 @@ RSpec.describe "Authorization of every route", :db, type: :request do
                  end,
       ":slug" => "about",
       ":provider" => "github",
+      ":name" => "alice",
       "*path" => "no/such/page"
     }.reduce(template) {|path, (param, value)| path.sub(param, value) }
   end
