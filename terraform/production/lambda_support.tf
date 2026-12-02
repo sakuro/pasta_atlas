@@ -41,6 +41,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "lambda_artifacts" {
 
 locals {
   lambda_function_names = {
+    admin      = "${var.app_name}-${var.environment}-admin"
     app        = "${var.app_name}-${var.environment}-app"
     s3-cleanup = "${var.app_name}-${var.environment}-s3-cleanup"
     task       = "${var.app_name}-${var.environment}-task"

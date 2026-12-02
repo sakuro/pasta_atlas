@@ -2,7 +2,7 @@
 
 ## Logs
 
-All Lambda functions write to CloudWatch Logs (`/aws/lambda/pasta-atlas-production-{app,s3-cleanup,task}`, 30-day retention). The application logs JSON lines to standard output at `INFO` and above; Lambda adds `START`, `END` and `REPORT` lines, and Puma and the Web Adapter write their own startup lines.
+All Lambda functions write to CloudWatch Logs (`/aws/lambda/pasta-atlas-production-{admin,app,s3-cleanup,task}`, 30-day retention). The application logs JSON lines to standard output at `INFO` and above; Lambda adds `START`, `END` and `REPORT` lines, and Puma and the Web Adapter write their own startup lines.
 
 | Field | Meaning |
 |---|---|

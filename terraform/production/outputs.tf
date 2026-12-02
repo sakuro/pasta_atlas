@@ -33,6 +33,14 @@ output "maintenance_function_name" {
   value = aws_cloudfront_function.maintenance.name
 }
 
+output "admin_function_url" {
+  value = aws_lambda_function_url.admin.function_url
+}
+
+output "admin_role_arn" {
+  value = aws_iam_role.admin.arn
+}
+
 output "lambda_artifacts_bucket" {
   value = aws_s3_bucket.lambda_artifacts.bucket
 }

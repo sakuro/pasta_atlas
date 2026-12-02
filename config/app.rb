@@ -18,6 +18,11 @@ module PastaAtlas
       i.acronym "OAuth"
     end
 
+    # Hanami loads every slice when this is nil. The admin slice trusts the request context header,
+    # which a viewer can forge on the public Function URL, so a slice must be asked for by name
+    # (HANAMI_SLICES=admin) and is otherwise left out.
+    config.slices ||= []
+
     if Hanami.env?(:production)
       Dry::Logger.register_formatter(:production, PastaAtlas::Logging::ProductionFormatter)
       config.logger.formatter = :production

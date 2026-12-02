@@ -45,7 +45,7 @@ The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also de
 
 ### 1. Initialize and apply
 
-No `terraform.tfvars` is required; all variables have defaults. `alarm_email` defaults to `null`; for `production`, `TF_VAR_alarm_email` in the project's `fnox.toml` sets it so that the dead-letter queue alarm is sent by email. Confirm the subscription.
+No `terraform.tfvars` is required. For `production`, `TF_VAR_admin_iam_user_names` in the project's `fnox.toml` names the administrators and has no default; see [Admin Interface](../doc/operations/admin.md#administrators). The other variables have defaults. `alarm_email` defaults to `null`; for `production`, `TF_VAR_alarm_email` in the project's `fnox.toml` sets it so that the dead-letter queue alarm is sent by email. Confirm the subscription.
 
 ```bash
 mise run terraform:init production             # or local
@@ -91,7 +91,7 @@ aws ssm put-parameter \
 
 ## Deploying a New Application Version
 
-The `deploy.yml` workflow uploads the package to the artifacts bucket, syncs the assets to the assets bucket, updates the code of the three functions and invalidates `/assets/ftl-manifest.json` on the application distribution. See [Lambda](../doc/operations/lambda.md#deployment).
+The `deploy.yml` workflow uploads the package to the artifacts bucket, syncs the assets to the assets bucket, updates the code of the four functions and invalidates `/assets/ftl-manifest.json` on the application distribution. See [Lambda](../doc/operations/lambda.md#deployment).
 
 ## Application Environment Variables
 

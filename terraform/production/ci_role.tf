@@ -56,6 +56,7 @@ data "aws_iam_policy_document" "github_actions_lambda_deploy" {
       "lambda:InvokeFunction",
     ]
     resources = [
+      aws_lambda_function.admin.arn,
       aws_lambda_function.app.arn,
       aws_lambda_function.task.arn,
       aws_lambda_function.s3_cleanup.arn,

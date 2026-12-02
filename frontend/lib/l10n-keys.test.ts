@@ -15,8 +15,16 @@ const frontendSources = Object.values(
   )
 );
 // The server answers some errors with the message id the client shows ({ "error": "<id>" }).
+// The admin proxy runs on the machine of an administrator and answers with no message id; its HTTP
+// header names (user-agent) look like ones.
 const serverSources = Object.values(
-  read(import.meta.glob(["../../app/**/*.rb", "../../lib/**/*.rb"], { query: "?raw", import: "default", eager: true }))
+  read(
+    import.meta.glob(["../../app/**/*.rb", "../../lib/**/*.rb", "!../../lib/admin_proxy/**"], {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    })
+  )
 );
 const messageFiles = read(
   import.meta.glob("../../app/assets/translations/messages.*.ftl", { query: "?raw", import: "default", eager: true })

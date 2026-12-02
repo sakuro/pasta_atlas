@@ -15,7 +15,7 @@ env:
   AWS_REGION: ap-northeast-1
   ARTIFACTS_BUCKET: pasta-atlas-production-lambda-artifacts
   ASSETS_BUCKET: pasta-atlas-production-assets
-  FUNCTIONS: pasta-atlas-production-app pasta-atlas-production-s3-cleanup pasta-atlas-production-task
+  FUNCTIONS: pasta-atlas-production-admin pasta-atlas-production-app pasta-atlas-production-s3-cleanup pasta-atlas-production-task
 
 jobs:
   deploy:

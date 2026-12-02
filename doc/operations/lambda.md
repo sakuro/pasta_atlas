@@ -6,16 +6,21 @@ The application runs on AWS Lambda behind CloudFront, so no compute or load bala
 
 ## Architecture
 
-```
-Viewer -> CloudFront (app)
-            |- /assets/*  -> S3 (assets, OAC)
-            `- default    -> Lambda Function URL (no auth, secret header)
-                               `- app function (Web Adapter + Puma)
-                                    |- RDS (in VPC)
-                                    `- SQS, OAuth providers (via NAT instance)
+```mermaid
+flowchart LR
+    Viewer --> CF["CloudFront (app)"]
+    CF -->|"/assets/*"| Assets[("S3 assets (OAC)")]
+    CF -->|"default"| URL["Function URL<br/>no auth, secret header"]
+    URL --> App["app function<br/>Web Adapter + Puma"]
+    App --> RDS[("RDS (in VPC)")]
+    App -->|"via NAT instance"| Ext["SQS, OAuth providers"]
 
-SQS (s3-cleanup) -> event source mapping -> s3-cleanup function (with DLQ)
-GitHub Actions -> aws lambda invoke -> task function (migrate, seed, delete map)
+    Admin["Administrator"] --> Proxy["local proxy (SigV4)"]
+    Proxy --> AdminURL["Function URL<br/>AWS_IAM"]
+    AdminURL --> AdminFn["admin function<br/>Web Adapter + Puma"]
+
+    Queue["SQS (s3-cleanup)"] -->|"event source mapping"| Cleanup["s3-cleanup function<br/>(with DLQ)"]
+    GHA["GitHub Actions"] -->|"aws lambda invoke"| Task["task function<br/>migrate, seed, delete map"]
 ```
 
 ## Runtime
@@ -25,10 +30,11 @@ The managed `ruby4.0` runtime is used, deployed as a zip on arm64. The patch ver
 | Function | Trigger | Web Adapter | Memory | Timeout |
 |---|---|---|---|---|
 | `pasta-atlas-production-app` | CloudFront via Function URL | Yes | 1024 MB | 30 s |
+| `pasta-atlas-production-admin` | Local proxy via Function URL (IAM), see [Admin Interface](admin.md) | Yes | 1024 MB | 30 s |
 | `pasta-atlas-production-task` | `aws lambda invoke` from GitHub Actions | No | 1024 MB | 900 s |
 | `pasta-atlas-production-s3-cleanup` | SQS | No | 512 MB | 60 s |
 
-All functions share one zip and one execution role (`pasta-atlas-production-app`), and write to log groups with 30-day retention. Only `app` attaches the Lambda Web Adapter layer (v30, arm64) with `AWS_LAMBDA_EXEC_WRAPPER=/opt/bootstrap`, handler `run.sh`, and Puma listening on `AWS_LWA_PORT=7000`. Port 8080 is avoided because the Lambda runtime emulator uses it; the adapter documentation also warns against 3000 and 9001. Readiness is checked at `/up` (`AWS_LWA_READINESS_CHECK_PATH`), which `OriginVerify` lets through without the secret header.
+All functions share one zip and write to log groups with 30-day retention. `app`, `s3-cleanup` and `task` share one execution role (`pasta-atlas-production-app`); `admin` has its own, with fewer permissions. Only `app` and `admin` attach the Lambda Web Adapter layer (v30, arm64) with `AWS_LAMBDA_EXEC_WRAPPER=/opt/bootstrap`, handler `run.sh`, and Puma listening on `AWS_LWA_PORT=7000`. Port 8080 is avoided because the Lambda runtime emulator uses it; the adapter documentation also warns against 3000 and 9001. Readiness is checked at `/up` (`AWS_LWA_READINESS_CHECK_PATH`), which `OriginVerify` lets through without the secret header.
 
 ### Package
 
@@ -46,7 +52,7 @@ The `s3-cleanup` handler in `lambda_function.rb` passes each SQS record to `S3Cl
 
 All resources stay in the default VPC. Its subnets are public, and Lambda ENIs have no public IPv4 address, so a function in them cannot reach the internet even with an internet gateway. Outbound access is needed for OAuth providers (GitHub, Discord, Steam) and SQS.
 
-- Two private subnets (`private_subnet_cidrs`, `172.31.128.0/20` and `172.31.144.0/20` by default) in the first two availability zones. All three functions run in them with the `app` security group, which RDS allows.
+- Two private subnets (`private_subnet_cidrs`, `172.31.128.0/20` and `172.31.144.0/20` by default) in the first two availability zones. All four functions run in them with the `app` security group, which RDS allows.
 - One fck-nat instance (module `RaJiska/fck-nat/aws` 1.6.1, `t4g.nano`, Auto Scaling group of one, Elastic IP) in the default subnet of the first availability zone. The private route table sends `0.0.0.0/0` to it.
 - An S3 gateway endpoint (free) so S3 traffic bypasses the NAT instance. SQS goes through the NAT instance; an interface endpoint costs more than it saves.
 - The bastion is created only when `create_bastion` is true.
@@ -61,6 +67,7 @@ The Function URL therefore uses `AuthType NONE`. CloudFront adds the secret head
 
 - Terraform generates the secret (`random_password`) and passes it to the CloudFront origin and to an SSM parameter. CloudFront requires the header value in its configuration, so unlike the other secrets this one is in the Terraform state (HCP Terraform state is encrypted and access-controlled). Rotating it means replacing the `random_password` resource.
 - `config.ru` fails the boot when `SSM_PARAMETER_PREFIX` is set but `ORIGIN_VERIFY_SECRET` is missing, and the middleware raises on an empty secret.
+- The Function URL of the `admin` function requires IAM authentication instead, so it has no origin secret; see [Admin Interface](admin.md).
 - The `app` function has a reserved concurrency of 10 (`app_reserved_concurrency`), which bounds the cost of direct calls to the Function URL.
 - The Lambda resource policy allows public invocation of the URL. Functions created after October 2025 also need `lambda:InvokeFunction`.
 - The origin request policy is `AllViewerExceptHostHeader`, because the Function URL rejects the viewer `Host` header. OAuth callback URLs are built from `APP_BASE_URL`.
@@ -103,7 +110,7 @@ At 04:00 JST the same function runs `{"task": "cleanup:orphaned_maps", "dry_run"
 
 1. Compiles the assets and builds the zip in the Lambda base image, then uploads it to `pasta-atlas-production-lambda-artifacts` as `<sha>.zip` (90-day lifecycle).
 2. Syncs assets to `pasta-atlas-production-assets/assets/` without `--delete`, and uploads `ftl-manifest.json` and a fixed-name `favicon.ico` with `max-age=300`.
-3. Updates the code of all three functions from the zip, waiting for each update to finish. No Lambda versions are published.
+3. Updates the code of all four functions from the zip, waiting for each update to finish. No Lambda versions are published.
 4. Invalidates `/assets/ftl-manifest.json` and `/assets/favicon.ico` on the distribution that carries the application domain.
 
 Run `deploy.yml` first and then `migrate.yml`, because only `deploy.yml` updates the code of the `task` function. Migrations must be backward compatible with the previously deployed application code, since the new code runs briefly before the schema change. A relation whose table the migration creates is the exception: the schema is inferred from the table, so the `app` and `s3-cleanup` functions fail to start until `migrate.yml` has run, and the migration should follow the deployment at once. The `task` function still starts, because `lambda_function.rb` builds the S3 cleanup processor on each invocation instead of when the file loads. After dropping or renaming a column, deploy again: warm environments cache the ROM-inferred schema. Rolling back means re-running the code update with the zip of an earlier commit from the artifacts bucket.
