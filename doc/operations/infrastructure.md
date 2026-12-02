@@ -8,7 +8,7 @@ Pasta Atlas runs on AWS Lambda behind CloudFront. DNS is managed by Cloudflare. 
 
 | Service | Role |
 |---|---|
-| Lambda | Application (`app`), admin interface (`admin`, see [Admin Interface](admin.md)), one-off tasks (`task`) and SQS workers |
+| Lambda | Application (`app`), one-off tasks (`task`) and SQS workers |
 | CloudFront | `app` distribution (application and static assets) and `mapshots` distribution (CDN for tiles) |
 | ACM | TLS certificates for the CloudFront distributions |
 | RDS (PostgreSQL) | Database |
@@ -18,7 +18,7 @@ Pasta Atlas runs on AWS Lambda behind CloudFront. DNS is managed by Cloudflare. 
 | SSM Parameter Store | Runtime secrets (SecureString) |
 | CloudWatch Logs | Application logs |
 | CloudWatch Alarms | Alarm on messages in the s3-cleanup dead-letter queue, notified through an SNS topic |
-| IAM | One execution role shared by `app`, `s3-cleanup` and `task` (VPC access, S3, SQS, SSM and `kms:Decrypt`); a separate execution role for `admin` (VPC access and SSM); the `admin` role that administrators assume to call the admin function; the `github-actions-cicd` OIDC role for the workflows, assumable only from the `main` branch |
+| IAM | One execution role shared by the three functions (VPC access, S3, SQS, SSM and `kms:Decrypt`); the `github-actions-cicd` OIDC role for the workflows, assumable only from the `main` branch |
 
 ACM certificates for CloudFront must be provisioned in us-east-1 (AWS requirement).
 

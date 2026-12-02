@@ -68,10 +68,6 @@ Actions handle HTTP concerns (params, session, response codes). The JSON API con
 
 GitHub, Discord and Steam are supported. On first login, `session[:pending_auth]` holds OAuth data until the user chooses a username. After login, `session[:user_id]` is set. A request whose session has no user acts as `Actor::Anonymous`.
 
-### Admin interface
-
-The admin interface is the `admin` slice (`slices/admin`), served by a separate Lambda function behind an IAM-authenticated Function URL and reached through a local signing proxy (`mise run admin:proxy`). No slice is loaded unless `HANAMI_SLICES` names it. See [doc/operations/admin.md](doc/operations/admin.md).
-
 ### S3 integration
 
 The server issues presigned POSTs; the frontend uploads tile images directly to S3. CloudFront serves the images. Deleted maps' S3 prefixes are removed asynchronously through an SQS queue (`rake s3:process_queues` in development, a Lambda function in production). floci (AWS emulator) is used in development.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-`app/` holds the application code, except the admin interface, which is the `admin` slice in `slices/admin` (see [Slices](#slices)). `frontend/` holds the SPA source.
+`app/` holds all application code. Slices are not used at this stage. `frontend/` holds the SPA source.
 
 ## Directory Layout
 
@@ -26,8 +26,6 @@ pasta_atlas/
     templates/             # ERB templates (layouts/app, spa/shell)
     values/                # Non-ROM value objects
     views/                 # Hanami views
-  slices/admin/            # Admin interface, loaded only by the admin function
-  lib/admin_proxy/         # The local proxy that signs requests to the admin function
   frontend/                # Vite source (SPA)
     app.tsx                # Entry point (routing, providers)
     pages/                 # Page components; map_viewer/ (viewer, leaflet/, richtext/) and user/ (tabs)
@@ -122,11 +120,9 @@ Repositories are the only code that talks to the database; operations, actions a
 - A query that joins several tables lives in the relation of the table it starts from (`Relations::Uploads#stale_incomplete_rows`); the repository turns the rows into a value object (`Values::StaleUpload`). Listings that need another relation's join (`MapRepo#list_with_complete_generation*`) are the exception.
 - `PastaAtlas::SystemUsers` defines the accounts the seeds create (`compilatron`) and the reserved names (`compilatron`, `api`, `admin`, `guest`). `config/db/seeds.rb` is idempotent and uses the repositories.
 
-## Slices
+## Why not slices
 
-`admin` is the only slice. It is one because its code must be absent from the public function: Hanami loads a slice only when `HANAMI_SLICES` names it, and loads none when it is unset (`config/app.rb`). See [Admin Interface](../operations/admin.md).
-
-The rest of the application is not split into slices. Introducing a `web` slice would place repos and operations in the app container while actions live in the slice container. Hanami does not share app container components with slices by default, requiring explicit enumeration of shared keys — a maintenance burden that outweighs the encapsulation benefit at the current scale. For the same reason `slices/admin` uses none of the repos and operations of `app` yet; a feature that needs them has to enumerate the keys it shares.
+Introducing a `web` slice would place repos and operations in the app container while actions live in the slice container. Hanami does not share app container components with slices by default, requiring explicit enumeration of shared keys — a maintenance burden that outweighs the encapsulation benefit at the current scale.
 
 ## Asset Pipeline
 

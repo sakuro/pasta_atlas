@@ -152,26 +152,6 @@ variable "app_reserved_concurrency" {
   default = 10
 }
 
-variable "admin_iam_user_names" {
-  description = "Existing IAM users that may assume the admin role. Set it outside the repository (for example as a workspace variable)."
-  type        = list(string)
-
-  validation {
-    condition     = length(var.admin_iam_user_names) > 0
-    error_message = "At least one IAM user must be allowed to assume the admin role."
-  }
-}
-
-variable "admin_memory_size" {
-  type    = number
-  default = 1024
-}
-
-variable "admin_reserved_concurrency" {
-  type    = number
-  default = 2
-}
-
 variable "alarm_email" {
   description = "Address that receives CloudWatch alarm notifications. The subscription must be confirmed from the email."
   type        = string

@@ -37,7 +37,7 @@ terraform/
 
 The HCP Terraform organization and workspace are not written in `main.tf`. The project's `fnox.toml` supplies `TF_CLOUD_ORGANIZATION` and `PRODUCTION_TF_WORKSPACE`, and the `terraform:*` tasks pass the latter as `TF_WORKSPACE` for `production` only; `TF_WORKSPACE` in the environment would make the local backend of `local` switch to a new, empty workspace.
 
-HCP Terraform authenticates with a team API token (organization tokens cannot lock or write state). The project's `fnox.toml` supplies it as `TF_TOKEN_app_terraform_io`; the `terraform:*` tasks run terraform through `fnox exec` for `production`, which exports it.
+HCP Terraform authenticates with a team API token (organization tokens cannot lock or write state). Store it in 1Password as the `credential` field of the `HCP Terraform` item, which the project's `fnox.toml` refers to as `TF_TOKEN_app_terraform_io`; the `terraform:*` tasks run terraform through `fnox exec` for `production`, which exports it.
 
 The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also defined in the project's `fnox.toml`. The token is limited to the `pasta-atlas.app` and `layer8.works` zones (DNS Write and Zone Read).
 
@@ -45,7 +45,7 @@ The Cloudflare provider reads its API token from `CLOUDFLARE_API_TOKEN`, also de
 
 ### 1. Initialize and apply
 
-No `terraform.tfvars` is required. For `production`, `TF_VAR_admin_iam_user_names` in the project's `fnox.toml` names the administrators and has no default; see [Admin Interface](../doc/operations/admin.md#administrators). The other variables have defaults. `alarm_email` defaults to `null`; for `production`, `TF_VAR_alarm_email` in the project's `fnox.toml` sets it so that the dead-letter queue alarm is sent by email. Confirm the subscription.
+No `terraform.tfvars` is required; all variables have defaults. `alarm_email` defaults to `null`; for `production`, `TF_VAR_alarm_email` in the project's `fnox.toml` sets it so that the dead-letter queue alarm is sent by email. Confirm the subscription.
 
 ```bash
 mise run terraform:init production             # or local
@@ -91,7 +91,7 @@ aws ssm put-parameter \
 
 ## Deploying a New Application Version
 
-The `deploy.yml` workflow uploads the package to the artifacts bucket, syncs the assets to the assets bucket, updates the code of the four functions and invalidates `/assets/ftl-manifest.json` on the application distribution. See [Lambda](../doc/operations/lambda.md#deployment).
+The `deploy.yml` workflow uploads the package to the artifacts bucket, syncs the assets to the assets bucket, updates the code of the three functions and invalidates `/assets/ftl-manifest.json` on the application distribution. See [Lambda](../doc/operations/lambda.md#deployment).
 
 ## Application Environment Variables
 
