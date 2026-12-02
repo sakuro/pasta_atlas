@@ -1,0 +1,55 @@
+<nav class="breadcrumb" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="<%= users_path %>">Users</a></li>
+    <li class="is-active"><a href="<%= user_path(user.name) %>" aria-current="page"><%= user.name %></a></li>
+  </ul>
+</nav>
+
+<% if error %>
+  <div class="notification is-danger"><%= error %></div>
+<% end %>
+
+<h1 class="title"><%= user.name %></h1>
+<% if user.display_name %>
+  <p class="subtitle"><%= user.display_name %></p>
+<% end %>
+<% if user.joined_at %>
+  <p class="mb-5">Joined <%= format_date(user.joined_at) %></p>
+<% end %>
+
+<h2 class="title is-5">Sign-in methods</h2>
+<% if user.credentials.empty? %>
+  <p class="has-text-grey mb-5">None.</p>
+<% else %>
+  <ul class="mb-5">
+    <% user.credentials.each do |credential| %>
+      <li><%= provider_icon(credential.provider, decorative: true) %> <%= credential.provider %>, linked <%= format_date(credential.linked_at) %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2 class="title is-5">Maps</h2>
+<% if user.maps.empty? %>
+  <p class="has-text-grey mb-5">None.</p>
+<% else %>
+  <div class="table-container mb-5">
+    <table class="table is-fullwidth">
+      <caption class="is-sr-only">Maps of <%= user.name %></caption>
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Map id</th><th scope="col">Generations</th><th scope="col">Last generation</th></tr>
+      </thead>
+      <tbody>
+        <% user.maps.each do |map| %>
+          <tr>
+            <td><%= map.name %></td>
+            <td><%= map.mapshot_map_id %></td>
+            <td><%= map.generation_count %></td>
+            <td><%= format_date(map.last_generation_at) || "never" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<%= render "delete_dialog", user: user %>
