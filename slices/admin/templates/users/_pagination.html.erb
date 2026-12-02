@@ -1,0 +1,11 @@
+<% if total_pages > 1 %>
+  <nav class="pagination" role="navigation" aria-label="Users pagination">
+    <% if page > 1 %>
+      <a class="pagination-previous" href="<%= users_path(q: q, page: page - 1) %>">Previous</a>
+    <% end %>
+    <% if page < total_pages %>
+      <a class="pagination-next" href="<%= users_path(q: q, page: page + 1) %>">Next</a>
+    <% end %>
+    <p class="pagination-list">Page <%= page %> of <%= total_pages %></p>
+  </nav>
+<% end %>

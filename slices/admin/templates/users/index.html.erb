@@ -1,0 +1,39 @@
+<h1 class="title">Users</h1>
+
+<% if deleted %>
+  <div class="notification is-success">User <strong><%= deleted %></strong> was deleted.</div>
+<% end %>
+
+<form role="search" method="get" action="<%= users_path %>" class="field has-addons mb-4">
+  <div class="control">
+    <input class="input" type="search" name="q" value="<%= q %>" maxlength="<%= search_term_max_length %>" placeholder="Search by name" aria-label="Search by name">
+  </div>
+  <div class="control">
+    <button class="button" type="submit"><%= icon(:magnifying_glass) %><span>Search</span></button>
+  </div>
+</form>
+
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Display name</th><th scope="col">Sign-in</th><th scope="col">Maps</th><th scope="col">Joined</th></tr>
+    </thead>
+    <tbody>
+      <% users.rows.each do |row| %>
+        <tr>
+          <td><a href="<%= user_path(row.name) %>"><%= row.name %></a></td>
+          <td><%= row.display_name %></td>
+          <td><% row.providers.each do |provider| %><%= provider_icon(provider) %> <% end %></td>
+          <td><%= row.map_count %></td>
+          <td><%= format_date(row.joined_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if users.total.zero? %>
+  <p class="has-text-grey">No users found.</p>
+<% end %>
+
+<%= render "pagination", page: users.number, total_pages: users.total_pages, q: q %>
