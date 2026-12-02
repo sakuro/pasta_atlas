@@ -39,8 +39,29 @@ RSpec.describe "Admin home", type: :request do
 
     expect(last_response.headers).to include(
       "Cache-Control" => "no-store, private",
+      "X-Content-Type-Options" => "nosniff",
       "X-Frame-Options" => "DENY"
     )
-    expect(last_response.headers["Content-Security-Policy"]).to include("default-src 'none'")
+  end
+
+  # The public pages allow scripts and connections to S3; none of that may carry over.
+  it "allows no script, no connection and only a stylesheet of its own origin" do
+    header "x-amzn-request-context", request_context
+    get "/admin"
+
+    expect(last_response.headers["Content-Security-Policy"].split(";")).to contain_exactly(
+      "base-uri 'none'",
+      "default-src 'none'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "style-src 'self'"
+    )
+  end
+
+  it "leaves the policy of the public pages alone" do
+    header "Accept", "text/html"
+    get "/"
+
+    expect(last_response.headers["Content-Security-Policy"]).to include("script-src 'self'")
   end
 end
