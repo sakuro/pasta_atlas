@@ -13,7 +13,7 @@ docker run --rm --platform linux/arm64 --entrypoint /bin/bash \
     dnf install -y gcc make zip tar libyaml-devel >/dev/null
     rm -rf /build && mkdir -p /build/public/assets
     cd /src
-    tar -cf - Gemfile Gemfile.lock Rakefile app config config.ru lib lambda_function.rb run.sh slices \
+    tar -cf - Gemfile Gemfile.lock Rakefile app config config.ru lib lambda_function.rb run.sh \
       public/500.html \
       | tar -C /build -xf -
     # public/assets is served from S3/CloudFront; the app only needs the manifest.

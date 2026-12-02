@@ -6,4 +6,3 @@ TF_CLOUD_ORGANIZATION = { value = "pasta-atlas-tf-cloud-organization/notesPlain"
 PRODUCTION_TF_WORKSPACE = { value = "pasta-atlas-tf-workspace/notesPlain" }
 TF_TOKEN_app_terraform_io = { value = "HCP Terraform/credential" }
 TF_VAR_alarm_email = { value = "pasta-atlas-alarm-email/notesPlain" }
-TF_VAR_admin_iam_user_names = { value = "pasta-atlas-admin-iam-user-names/notesPlain" }

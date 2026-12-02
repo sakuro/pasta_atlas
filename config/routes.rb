@@ -4,10 +4,6 @@ module PastaAtlas
   class Routes < Hanami::Routes
     root to: "spa.shell"
 
-    # The admin slice is loaded only in the admin function (HANAMI_SLICES); elsewhere there is
-    # nothing to mount.
-    slice :admin, at: "/admin" if Hanami.app.slices.keys.any?(:admin)
-
     get "/up", to: ->(_env) { [200, {"content-type" => "text/plain"}, ["OK"]] }
 
     get "/about",         to: "spa.shell"
