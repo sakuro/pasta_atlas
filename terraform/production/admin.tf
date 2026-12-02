@@ -122,3 +122,18 @@ resource "aws_lambda_permission" "admin_url_invoke" {
   principal                = aws_iam_role.admin.arn
   invoked_via_function_url = true
 }
+
+# Deleting a user queues the S3 prefixes of their maps and avatar; the existing s3-cleanup function
+# removes the objects, so the admin function needs no S3 permission.
+data "aws_iam_policy_document" "admin_function_sqs" {
+  statement {
+    actions   = ["sqs:SendMessage"]
+    resources = [aws_sqs_queue.s3_cleanup.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "admin_function_sqs" {
+  name   = "s3-cleanup-queue"
+  role   = aws_iam_role.admin_function.id
+  policy = data.aws_iam_policy_document.admin_function_sqs.json
+}
