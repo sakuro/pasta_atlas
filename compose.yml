@@ -2,7 +2,7 @@ name: pasta_atlas
 
 services:
   floci:
-    image: floci/floci:2.5.0
+    image: floci/floci:2.6.0
     ports:
       - "4566:4566"
       - "7001:7001"
