@@ -4,7 +4,7 @@ resource "aws_acm_certificate" "cloudfront" {
   domain_name               = var.app_domain_name
   subject_alternative_names = var.app_additional_domain_names
   validation_method         = "DNS"
-  key_algorithm             = "EC_prime256v1"
+  key_algorithm             = "EC_secp384r1"
 
   lifecycle {
     create_before_destroy = true
@@ -40,7 +40,7 @@ resource "aws_acm_certificate" "mapshots" {
   domain_name               = var.maps_domain_name
   subject_alternative_names = var.maps_additional_domain_names
   validation_method         = "DNS"
-  key_algorithm             = "EC_prime256v1"
+  key_algorithm             = "EC_secp384r1"
 
   lifecycle {
     create_before_destroy = true
