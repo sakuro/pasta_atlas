@@ -22,7 +22,7 @@ node = "26.14.0"
 pitchfork = "2.37.0"
 postgres = "18.7"
 ruby = "4.0.10"
-terraform = "1.17.2"
+terraform = "1.17.3"
 tflint = "0.66.0"
 
 # Tasks are executable scripts in tasks/ (a subdirectory becomes a namespace, and _default names the
