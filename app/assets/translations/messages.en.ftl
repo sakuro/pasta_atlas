@@ -221,7 +221,7 @@ map-name-cancel-button =
 map-delete-button =
     .title = Delete map
 map-delete-confirm-title = Delete map
-map-delete-confirm-message = This map and all its data will be permanently deleted. Are you sure?
+map-delete-confirm-message = This map and all of its generations, including the one you are viewing, will be permanently deleted. This action cannot be undone. Are you sure?
 map-delete-confirm-button = Delete
 map-delete-cancel-button = Cancel
 

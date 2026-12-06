@@ -250,7 +250,7 @@ map-name-cancel-button =
 map-delete-button =
     .title = Smazat mapu
 map-delete-confirm-title = Smazat mapu
-map-delete-confirm-message = Tato mapa a všechna její data budou trvale smazána. Jste si jisti?
+map-delete-confirm-message = Tato mapa a všechny její generace, včetně té, kterou právě prohlížíte, budou trvale smazány. Tuto akci nelze vrátit zpět. Jste si jisti?
 map-delete-confirm-button = Smazat
 map-delete-cancel-button = Zrušit
 
