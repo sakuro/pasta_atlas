@@ -220,7 +220,7 @@ map-name-cancel-button =
 map-delete-button =
     .title = 刪除地圖
 map-delete-confirm-title = 刪除地圖
-map-delete-confirm-message = 此地圖及其所有資料將永久刪除。確定嗎？
+map-delete-confirm-message = 此地圖及其所有世代（包括目前正在檢視的世代）將被永久刪除。此操作無法復原。確定嗎？
 map-delete-confirm-button = 刪除
 map-delete-cancel-button = 取消
 

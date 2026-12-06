@@ -220,7 +220,7 @@ map-name-cancel-button =
 map-delete-button =
     .title = マップを削除
 map-delete-confirm-title = マップを削除
-map-delete-confirm-message = このマップとすべてのデータが完全に削除されます。よろしいですか？
+map-delete-confirm-message = このマップと、表示中の世代を含むすべての世代が完全に削除されます。この操作は取り消せません。よろしいですか？
 map-delete-confirm-button = 削除
 map-delete-cancel-button = キャンセル
 

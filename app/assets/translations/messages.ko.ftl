@@ -220,7 +220,7 @@ map-name-cancel-button =
 map-delete-button =
     .title = 맵 삭제
 map-delete-confirm-title = 맵 삭제
-map-delete-confirm-message = 이 맵과 모든 데이터가 영구적으로 삭제됩니다. 계속하시겠습니까?
+map-delete-confirm-message = 이 맵과 현재 보고 있는 세대를 포함한 모든 세대가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?
 map-delete-confirm-button = 삭제
 map-delete-cancel-button = 취소
 
