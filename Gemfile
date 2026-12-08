@@ -10,7 +10,7 @@ gem "hanami-router", "3.0.1"
 gem "hanami-view", "3.0.3"
 
 gem "aws-sdk-s3", "1.247.0"
-gem "aws-sdk-sqs", "1.131.0"
+gem "aws-sdk-sqs", "1.132.0"
 gem "aws-sdk-ssm", "1.237.0"
 gem "concurrent-ruby", "1.3.8"
 gem "dry-operation", "1.2.0"
