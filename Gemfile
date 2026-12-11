@@ -26,7 +26,7 @@ gem "cgi", "0.5.2"
 gem "pg", "1.7.1"
 gem "puma", "8.1.4"
 gem "rake", "13.4.2"
-gem "rexml", "3.4.5"
+gem "rexml", "3.4.6"
 gem "tzinfo", "2.0.6"
 gem "ulid", "1.4.0"
 
