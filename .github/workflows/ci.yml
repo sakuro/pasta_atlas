@@ -39,7 +39,7 @@ jobs:
 
       - run: npm ci
 
-      - uses: ruby/setup-ruby@v1.348.0
+      - uses: ruby/setup-ruby@v1.349.0
         with:
           ruby-version: "4.0"
           bundler-cache: true
