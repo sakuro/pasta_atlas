@@ -43,7 +43,7 @@ group :development do
   gem "rubocop-sequel", "0.4.1"
   gem "rubocop-thread_safety", "0.8.0"
 
-  gem "debug", "1.11.1"
+  gem "debug", "1.11.2"
   gem "ruby-lsp", "0.26.11"
 end
 
