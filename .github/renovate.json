@@ -13,6 +13,11 @@
       "automerge": true
     },
     {
+      "description": "A lock file maintenance PR covers many packages whose release timestamps are not all available, so timestamp-required would keep it pending.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       "description": "Node.js is pinned in mise.toml and in every workflow; update them together.",
       "matchPackageNames": ["node"],
       "matchDatasources": ["node-version"],
