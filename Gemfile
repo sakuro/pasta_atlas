@@ -55,7 +55,7 @@ group :development, :test do
 end
 
 group :cli, :development do
-  gem "hanami-reloader", "3.0.0"
+  gem "hanami-reloader", "3.1.0"
 end
 
 group :cli, :development, :test do
