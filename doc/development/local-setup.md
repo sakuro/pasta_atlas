@@ -142,13 +142,13 @@ Starts the daemons of [`pitchfork.toml`](../../pitchfork.toml) and returns once 
 |---|---|
 | `web` | `bundle exec hanami server` |
 | `assets` | `bundle exec hanami assets watch` |
-| `frontend` | `vite build --watch` |
+| `frontend` | `vite build --watch --mode watch` |
 | `floci` | `docker compose up` |
 | `s3-queue-worker` | `bundle exec rake s3:process_queues` |
 
 `pitchfork logs <daemon>` shows one daemon's log, and `pitchfork restart <daemon>` restarts one daemon.
 
-The web server restarts by itself (hanami-reloader, see the [`Guardfile`](../../Guardfile)) when Ruby code or templates change, and when the `assets` or `frontend` daemon rewrites `public/assets/assets.json`: Hanami reads that manifest once per process, and a rebuild gives the bundles new fingerprinted names. Reload the browser after the restart.
+The web server reloads the code in place (hanami-reloader) on the first request after a Ruby, YAML or template file changes; `config/app.rb`, the `Gemfile` and `.env` files need `pitchfork restart web`. Hanami reads `public/assets/assets.json` once, so the watch builds keep the asset file names stable and a rebuild only needs a browser reload. After adding or removing an asset file, restart `web`.
 
 Production runs the same message handling in Lambda functions triggered by SQS (see [Lambda](../operations/lambda.md)).
 

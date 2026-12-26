@@ -48,27 +48,33 @@ const hanamiViteEntries = () => ({
   },
 });
 
-export default defineConfig({
-  plugins: [solid(), hanamiViteEntries()],
-  publicDir: false,
-  base: "/assets/",
-  build: {
-    assetsInlineLimit: 0,
-    manifest: true,
-    outDir: "public/assets",
-    emptyOutDir: false,
-    rollupOptions: {
-      input: {
-        app: "frontend/app.tsx",
-      },
-      output: {
-        entryFileNames: "[name]-[hash].js",
-        chunkFileNames: "[name]-[hash].js",
-        assetFileNames: "[name]-[hash][extname]",
+export default defineConfig(({ mode }) => {
+  // The running server reads assets.json only once, so the watch build keeps the names stable.
+  // The subdirectory keeps them apart from the app.js and app.css of hanami-assets.
+  const fileName = mode === "watch" ? "vite/[name]" : "[name]-[hash]";
+
+  return {
+    plugins: [solid(), hanamiViteEntries()],
+    publicDir: false,
+    base: "/assets/",
+    build: {
+      assetsInlineLimit: 0,
+      manifest: true,
+      outDir: "public/assets",
+      emptyOutDir: false,
+      rollupOptions: {
+        input: {
+          app: "frontend/app.tsx",
+        },
+        output: {
+          entryFileNames: `${fileName}.js`,
+          chunkFileNames: `${fileName}.js`,
+          assetFileNames: `${fileName}[extname]`,
+        },
       },
     },
-  },
-  test: {
-    environment: "jsdom",
-  },
+    test: {
+      environment: "jsdom",
+    },
+  };
 });

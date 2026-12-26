@@ -34,7 +34,7 @@ ready_port = 2300
 run = "exec bundle exec hanami assets watch"
 
 [daemons.frontend]
-run = "exec vite build --watch"
+run = "exec vite build --watch --mode watch"
 
 [daemons.s3-queue-worker]
 run = "exec bundle exec rake s3:process_queues"

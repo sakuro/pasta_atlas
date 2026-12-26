@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "hanami/router/inspector"
-
 RSpec.describe OpenAPIDocument do
   describe "#response_errors" do
     let(:document) { OpenAPIDocument.new(SPEC_ROOT.join("fixtures/openapi.yaml")) }
@@ -58,13 +56,10 @@ RSpec.describe OpenAPIDocument do
   describe "the document of the repository" do
     let(:document) { OpenAPIDocument.default }
 
-    # Built from the route definitions, because Hanami.app.router is memoized without an inspector.
     # POST /auth/register is the only JSON route outside /api; the other /auth routes redirect.
     let(:json_operations) do
-      inspector = Hanami::Router::Inspector.new(formatter: ->(routes) { routes })
-      Hanami::Router.new(inspector:, resolver: ->(_path, to) { to }, &Hanami.app.routes)
-      inspector.call.filter_map {|route|
-        next if route.head?
+      Hanami.app.router.routes.filter_map {|route|
+        next if route.http_method == "HEAD"
 
         operation = "#{route.http_method} #{route.path.gsub(/:(\w+)/, "{\\1}")}"
         operation if operation.include?(" /api/") || operation == "POST /auth/register"

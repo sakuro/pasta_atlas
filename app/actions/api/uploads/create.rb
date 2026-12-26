@@ -16,7 +16,6 @@ module PastaAtlas
             end
 
             rule(:metadata) do
-              # The metadata is a JSON document kept as parsed, so its keys are strings.
               meta = values[:metadata]
               # gen_map_id / gen_unique_id produce 8 hex chars sliced from SHA-256:
               # https://github.com/Palats/mapshot/blob/ddad172f187d08e56df720efe2fe0bddfb65e347/mod/control.lua#L206-L222
@@ -25,9 +24,9 @@ module PastaAtlas
               # https://lua-api.factorio.com/latest/classes/LuaGameScript.html#tick
               tick_max = 4_294_967_295
 
-              key(%i[metadata map_id]).failure("is invalid") unless meta["map_id"].is_a?(String) && mapshot_id_pattern.match?(meta["map_id"])
-              key(%i[metadata unique_id]).failure("is invalid") unless meta["unique_id"].is_a?(String) && mapshot_id_pattern.match?(meta["unique_id"])
-              key(%i[metadata tick]).failure("is invalid") unless meta["tick"].is_a?(Integer) && meta["tick"].between?(0, tick_max)
+              key(%i[metadata map_id]).failure("is invalid") unless meta[:map_id].is_a?(String) && mapshot_id_pattern.match?(meta[:map_id])
+              key(%i[metadata unique_id]).failure("is invalid") unless meta[:unique_id].is_a?(String) && mapshot_id_pattern.match?(meta[:unique_id])
+              key(%i[metadata tick]).failure("is invalid") unless meta[:tick].is_a?(Integer) && meta[:tick].between?(0, tick_max)
             end
           end
 
