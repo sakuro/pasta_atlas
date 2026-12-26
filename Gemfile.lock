@@ -494,7 +494,7 @@ GEM
     sequel (5.111.1)
       bigdecimal
     shellany (0.0.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     simpleidn (0.3.0)
     snaky_hash (2.0.11)
       hashie (>= 0.1.0, < 7)
@@ -577,7 +577,7 @@ DEPENDENCIES
   rubocop-sequel (= 0.4.1)
   rubocop-thread_safety (= 0.8.0)
   ruby-lsp (= 0.26.11)
-  simplecov (= 1.3.2)
+  simplecov (= 1.3.3)
   tzinfo (= 2.0.6)
   ulid (= 1.4.0)
 
@@ -762,7 +762,7 @@ CHECKSUMS
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   sequel (5.111.1) sha256=0dfe8b7e2d517e195604e62a8e531b29c451ce749aabc02178828c33a95d8b06
   shellany (0.0.1) sha256=0e127a9132698766d7e752e82cdac8250b6adbd09e6c0a7fbbb6f61964fedee7
-  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
+  simplecov (1.3.3) sha256=a24750402d426b580bcc84f65058b2e290bbc230b90122dbadc685af81a3a427
   simpleidn (0.3.0) sha256=12ca730bed2f3db04d11e9bfd1bca3e11fb37f55b21eb2e9793fb5814bf54d03
   snaky_hash (2.0.11) sha256=7661e41f7e66d19246c47624cb5c45714bee1ae5ebc2df5402bd549923d328f3
   strscan (3.2.0) sha256=602853681e6952472a74f79f3d50cdaac7dc23bdf658587d9505b8130af2f114
