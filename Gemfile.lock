@@ -311,7 +311,7 @@ GEM
     prettyprint (0.2.1)
     prism (1.9.0)
     public_suffix (7.1.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -503,7 +503,7 @@ DEPENDENCIES
   omniauth-github (= 2.0.1)
   omniauth-steam (= 1.0.6)
   pg (= 1.7.1)
-  puma (= 8.2.0)
+  puma (= 8.2.1)
   rack-test (= 2.3.0)
   rake (= 13.4.2)
   repl_type_completor (= 0.1.18)
@@ -635,7 +635,7 @@ CHECKSUMS
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
-  puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
+  puma (8.2.1) sha256=cc7dd32aa23331099407b3337600bc6e51612e6f7a0cc7d413f0e1e1fafed7b0
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rack-openid (1.4.2) sha256=8cd2305e738463a7da98791f9ac4df4cf3f6ed27908d982350430694ac2fe869
