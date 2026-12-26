@@ -17,9 +17,9 @@ module PastaAtlas
         ]
 
         def call(actor:, metadata:, total_image_count:, display_name:)
-          mapshot_map_id = metadata["map_id"]
-          mapshot_unique_id = metadata["unique_id"]
-          tick = metadata["tick"]
+          mapshot_map_id = metadata[:map_id]
+          mapshot_unique_id = metadata[:unique_id]
+          tick = metadata[:tick]
           user_id = step Policies::MapPolicy.authorize_upload(actor)
           user = user_repo.find_by_id!(user_id)
           step validate_total_image_count(total_image_count)

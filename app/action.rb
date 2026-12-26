@@ -18,8 +18,8 @@ module PastaAtlas
 
     before :reject_body_overriding_router_params
 
-    # hanami-action merges the parsed body after router.params (the path and query parameters), so a
-    # body key of the same name would replace, for example, the user_name in the path.
+    # A body key that repeats a path or query parameter is a malformed request: hanami-action would
+    # silently prefer the path parameter over the body, and the body over the query string.
     private def reject_body_overriding_router_params(request, _response)
       router_keys = request.env.fetch("router.params", {}).keys.map(&:to_s)
       body_keys = request.env.fetch(Hanami::Action::ACTION_BODY_PARAMS, {}).keys.map(&:to_s)

@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require "hanami/router/inspector"
-require "hanami/slice/router"
-
 # Requests every route as each kind of actor against the database, so that an endpoint that skips
 # its policy, or a policy that answers the wrong status, shows up here. A route missing from the
 # table fails the suite: adding an endpoint means stating who may use it.
@@ -143,20 +140,9 @@ RSpec.describe "Authorization of every route", :db, type: :request do
   end
 
   it "lists every route of the application", routes: routes.keys do |example|
-    app = Hanami.app
-    listed = []
-    # Hanami::Slice::Router is how the app builds its router; a second one with an inspector lists
-    # the routes without touching the router the app serves.
-    Hanami::Slice::Router.new(
-      inspector: Hanami::Router::Inspector.new(routes: listed),
-      inflector: app.inflector,
-      routes: app.routes,
-      resolver: app.config.router.resolver.new(slice: app)
-    ) do
-      # No middleware: this router is only inspected.
-    end
+    listed = Hanami.app.router.routes.reject {|route| route.http_method == "HEAD" }
 
-    expect(example.metadata[:routes]).to match_array(listed.filter_map {|route| "#{route.http_method} #{route.path}" unless route.http_method == "HEAD" })
+    expect(example.metadata[:routes]).to match_array(listed.map {|route| "#{route.http_method} #{route.path}" })
   end
 
   routes.each do |route, expectation|

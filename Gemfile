@@ -2,11 +2,11 @@
 
 source "https://rubygems.org"
 
-gem "hanami", "3.0.3"
-gem "hanami-action", "3.0.3"
+gem "hanami", "3.1.0"
+gem "hanami-action", "3.1.0"
 gem "hanami-assets", "3.1.0"
 gem "hanami-db", "3.1.0"
-gem "hanami-router", "3.0.2"
+gem "hanami-router", "3.1.0"
 gem "hanami-view", "3.1.0"
 
 gem "aws-sdk-s3", "1.250.0"
@@ -31,10 +31,9 @@ gem "tzinfo", "2.0.6"
 gem "ulid", "1.4.0"
 
 group :development do
-  gem "hanami-webconsole", "3.0.1"
+  gem "hanami-webconsole", "3.1.0"
 
-  gem "docquet", "1.4.0"
-  gem "foxtail-tools", "0.6.1"
+  gem "docquet", "1.5.0"
   gem "rubocop", "1.93.0"
   gem "rubocop-capybara", "3.1.0"
   gem "rubocop-performance", "1.27.0"
@@ -55,11 +54,11 @@ group :development, :test do
 end
 
 group :cli, :development do
-  gem "hanami-reloader", "3.0.0"
+  gem "hanami-reloader", "3.1.0"
 end
 
 group :cli, :development, :test do
-  gem "hanami-rspec", "3.0.0"
+  gem "hanami-rspec", "3.1.0"
 end
 
 group :test do

@@ -43,12 +43,13 @@ RSpec.describe PastaAtlas::Actions::API::Uploads::Create, :db do
         expect(body).to include("ulid" => "01UPLOAD", "map_ulid" => "01MAP", "generation_ulid" => "01GEN")
       end
 
-      it "passes the metadata to the operation as parsed, with string keys" do
+      it "passes the metadata to the operation with symbol keys at every level" do
         metadata = {"map_id" => "ae8ec3ab", "unique_id" => "550f41a9", "tick" => 1000, "surfaces" => [{"name" => "nauvis"}]}
 
         action.call(session.merge(metadata:, total_image_count: 5, display_name: "My Map"))
 
-        expect(create_upload).to have_received(:call).with(hash_including(metadata:))
+        expected = {map_id: "ae8ec3ab", unique_id: "550f41a9", tick: 1000, surfaces: [{name: "nauvis"}]}
+        expect(create_upload).to have_received(:call).with(hash_including(metadata: expected))
       end
 
       it "passes the actor to the operation" do
