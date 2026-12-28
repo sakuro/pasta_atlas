@@ -21,7 +21,7 @@ hk = "2.18.0"
 node = "26.15.1"
 pitchfork = "2.41.0"
 postgres = "18.7"
-ruby = "4.0.10"
+ruby = "4.1.0"
 terraform = "1.17.3"
 tflint = "0.66.0"
 
