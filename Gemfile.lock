@@ -346,7 +346,7 @@ GEM
     repl_type_completor (0.1.18)
       prism (>= 1.0)
       rbs (>= 2.7.0)
-    rexml (3.5.2)
+    rexml (3.5.3)
     rom (5.4.3)
       rom-changeset (~> 5.4)
       rom-core (~> 5.4)
@@ -507,7 +507,7 @@ DEPENDENCIES
   rack-test (= 2.3.0)
   rake (= 13.4.2)
   repl_type_completor (= 0.1.18)
-  rexml (= 3.5.2)
+  rexml (= 3.5.3)
   rom-factory (= 0.14.1)
   rubocop (= 1.93.0)
   rubocop-capybara (= 3.1.0)
@@ -650,7 +650,7 @@ CHECKSUMS
   regexp_parser (2.14.0) sha256=60e5a6d8b164c8d679f4526682ebcba51d6c8e2cd0f372d2999885d46704c476
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
   repl_type_completor (0.1.18) sha256=38f6f99076512d3f38f1a0fe177226d2260908d1220dc5294877a45370010f39
-  rexml (3.5.2) sha256=29fd9a1f0562a45eb9c4244d814731bac8371e587d22bf4a10ba472222640d0a
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
   rom (5.4.3) sha256=dc8925ba216e9635651edbbb1b4ddc0f145782a100e78458434e5f0aacfec2c8
   rom-changeset (5.4.0) sha256=503b9d2ad082743a28c06da70d431c7f12c18c4c0bca7f90c66d5aa2e13db898
   rom-core (5.4.0) sha256=a08264e40892cf86a57e32f6c09803b30e4fb3b1da86a64d41e71d92575df08f
