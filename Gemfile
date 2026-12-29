@@ -73,5 +73,5 @@ group :test do
   # API contract
   gem "json_schemer", "2.5.0"
 
-  gem "simplecov", "1.3.3"
+  gem "simplecov", "1.4.0"
 end
