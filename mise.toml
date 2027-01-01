@@ -14,7 +14,7 @@ postinstall = 'test -n "$CI" || hk install'
 minimum_release_age = "3d"
 
 [tools]
-aws-cli = "2.44.9"
+aws-cli = "2.44.10"
 fnox = "1.57.0"
 gitleaks = "8.30.1"
 hk = "2.19.0"
