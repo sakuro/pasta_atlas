@@ -26,8 +26,8 @@ GEM
       aws-sdk-core (~> 3, >= 3.279.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
-    aws-sdk-sqs (1.135.0)
-      aws-sdk-core (~> 3, >= 3.278.0)
+    aws-sdk-sqs (1.136.0)
+      aws-sdk-core (~> 3, >= 3.279.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-ssm (1.241.0)
       aws-sdk-core (~> 3, >= 3.278.0)
@@ -476,7 +476,7 @@ PLATFORMS
 
 DEPENDENCIES
   aws-sdk-s3 (= 1.251.0)
-  aws-sdk-sqs (= 1.135.0)
+  aws-sdk-sqs (= 1.136.0)
   aws-sdk-ssm (= 1.241.0)
   capybara (= 3.40.0)
   cgi (= 0.5.2)
@@ -532,7 +532,7 @@ CHECKSUMS
   aws-sdk-core (3.279.0) sha256=a7726f7826240611df27c9592f5363700004a939312ca993699a7c783f7519d9
   aws-sdk-kms (1.150.0) sha256=327f5ad2c07b4dde24376657ce5c31bd5291efe68e60db97c8f9b4a6c757407d
   aws-sdk-s3 (1.251.0) sha256=571d9eb669e4db7b499d5bb6c22cf207ccd603b34150a753e323272db386c615
-  aws-sdk-sqs (1.135.0) sha256=66dc2a56bba4a127c4b4764b5e344039110b9be910d9f4341772e65246b0d46f
+  aws-sdk-sqs (1.136.0) sha256=51f3170d1bb32af87735ea4e9346a377b66329a9ac1fa64f441ff715e6c00456
   aws-sdk-ssm (1.241.0) sha256=36b7a503f2aa20617b85cbf54639c077984d50de3d052376ece33d506351db7b
   aws-sigv4 (1.12.1) sha256=6973ff95cb0fd0dc58ba26e90e9510a2219525d07620c8babeb70ef831826c00
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
