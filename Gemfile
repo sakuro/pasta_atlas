@@ -11,7 +11,7 @@ gem "hanami-view", "3.1.0"
 
 gem "aws-sdk-s3", "1.251.0"
 gem "aws-sdk-sqs", "1.136.0"
-gem "aws-sdk-ssm", "1.241.0"
+gem "aws-sdk-ssm", "1.242.0"
 gem "concurrent-ruby", "1.3.8"
 gem "dry-operation", "1.2.0"
 gem "dry-types", "1.9.2"
